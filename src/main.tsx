@@ -13,6 +13,7 @@ import type {User,Mode} from './engine'
 import {Dialog,Title} from './shared'
 import {go} from './nav'
 import './style.css'
+import {EffectsMenu,QuestFeedback} from './effects'
 const nav=[['home','Dashboard',LayoutDashboard],['learn','Learn',BookOpen],['practice','Practice',Swords],['labs','Labs',FlaskConical],['intel','Intel',Radio]] as const
 function Header({page,search}:{page:string,search:()=>void}){
  const {user,today}=useGame()
@@ -20,7 +21,7 @@ function Header({page,search}:{page:string,search:()=>void}){
   <a className="logo" href="#home"><svg width="34" height="34" viewBox="0 0 36 36" fill="currentColor"><path d="M18 1 35 10 18 19 1 10Z"/><path d="m1 18 5-2.7L18 22l12-6.7 5 2.7-17 9Z" opacity=".88"/><path d="m1 26 5-2.7L18 30l12-6.7 5 2.7-17 9Z" opacity=".7"/></svg>StackQuest</a>
   <nav>{nav.map(([id,label,Icon])=><a key={id} href={'#'+id} aria-current={id===page?'page':undefined}><Icon size={18}/>{label}</a>)}</nav>
   <div className="tools">
-  <button className="icon find" aria-label="Search" title="Search (⌘K or Ctrl+K)" onClick={search}><Search size={20}/></button>
+  <EffectsMenu/><button className="icon find" aria-label="Search" title="Search (⌘K or Ctrl+K)" onClick={search}><Search size={20}/></button>
   <a className="streak" title="Daily streak" aria-label={'Streak of '+streak(user,today)+' days'} href="#profile"><Flame size={21} fill="#ff984a" stroke="#ff984a"/>{streak(user,today)}</a>
   <ProfileLink/></div>
  </div></header>
@@ -86,7 +87,7 @@ function App(){
  }
  return <State.Provider value={{user,set,today,start,daily,feed,feedState,reload}}>
  <Header page={page==='lesson'?'learn':page==='quiz'?'practice':page||'home'} search={()=>showSearch(true)}/>
- <main className="container">
+ <QuestFeedback/><main className="container" key={page}>
  {storage&&<p role="alert">Storage unavailable. Export progress before leaving.</p>}
  {page==='learn'?<Library args={args}/>:page==='lesson'&&Object.hasOwn(lookup,args[0])?<Reader key={args[0]} lesson={lookup[args[0]]}/>:page==='practice'?<Practice/>:page==='quiz'?<Quiz/>:page==='ranks'?<Ranks/>:page==='intel'?<Intel/>:page==='profile'?<Profile/>:page==='labs'?<Labs tab={args[0]}/>:<Dashboard/>}
  </main>

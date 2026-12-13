@@ -1,0 +1,76 @@
+#sparks{position:fixed;inset:0;width:100%;height:100%;z-index:51;pointer-events:none}
+.effects-menu{position:relative;margin-right:-11px;z-index:20}
+.fx-button.mint{color:var(--mint)}
+.fx-button:hover,.fx-button[aria-expanded=true]{background:#173028}
+.fx-settings{position:absolute;right:-82px;top:calc(100% + 10px);width:235px;padding:18px 19px 10px;background:#101823;box-shadow:0 14px 60px #0008}
+.fx-settings h3{margin-bottom:8px;font-size:17px}
+.fx-settings button{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;font-size:14px;color:var(--muted);font-weight:500}
+.fx-settings button:hover{color:var(--white)}
+.fx-settings button span{display:flex;align-items:center;justify-content:flex-start;width:32px;height:18px;background:#3a4655;border-radius:16px;margin-left:auto;padding:2px}
+.fx-settings button[aria-checked=false] span:before,.fx-settings button span svg{width:14px;height:14px;border-radius:12px;background:#dae3ed;content:""}
+.fx-settings button[aria-checked=true] span{justify-content:flex-end;background:var(--mint)}
+.fx-settings button span svg{background:#0e5140;color:var(--mint);padding:1px}
+.landscape,.xp-pop{display:none}
+.result{position:relative}
+.promoted h2{margin:10px 0}
+.still *{transition:none!important}
+@media(max-width:999px){.effects-menu{margin-right:-8px}}
+@media(max-width:759px){.effects-menu{margin-right:-14px}}
+@media(max-width:390px){.effects-menu{margin-right:-6px}.tools .icon{width:29px}.fx-settings{right:-96px}.topbar{gap:4px}.tools{gap:5px}}
+@media(max-width:353px){.logo{font-size:18px;gap:5px}.logo svg{width:24px}.tools .icon{width:27px}.fx-settings{right:-90px}}
+@media (prefers-reduced-motion:no-preference){
+ .motion main.container{animation:arrive .26s ease-out}
+ .motion .landscape{display:block;position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+ .motion .sunlight,.motion .reflection{position:absolute;display:block;background:radial-gradient(ellipse,#ffdf8b70,transparent 68%);mix-blend-mode:screen;animation:breathe 6s ease-in-out infinite}
+ .motion .sunlight{width:23%;height:84%;left:57%;top:-17%}
+ .motion .reflection{width:15%;height:23%;left:61%;top:75%;animation-duration:3.1s}
+ .motion .mote{position:absolute;width:3px;height:3px;box-shadow:0 0 6px 1px #97ffca8c;background:#befdc7;opacity:0;animation:drift 5s infinite ease-in-out}
+ .motion .mote:nth-child(3n){width:2px;height:2px;background:#ffe494}
+ .motion .birds{position:absolute;left:61%;top:10%;animation:fly 31s infinite linear;animation-delay:-14s}
+ .motion .birds i{width:11px;height:6px;position:absolute;background:#0a2535;clip-path:polygon(0 0,28% 0,28% 20%,43% 20%,43% 40%,58% 40%,58% 20%,76% 20%,76% 0,100% 0,100% 18%,84% 18%,84% 38%,70% 38%,70% 60%,57% 60%,57% 83%,43% 83%,43% 60%,30% 60%,30% 40%,14% 40%,14% 20%,0 20%);animation:wing 1.14s infinite steps(4)}
+ .motion .rank-info .crest{transform-origin:50% 50%;transition:transform .32s cubic-bezier(.2,.8,.3,1.6);animation:rank-light 4s infinite}
+ .motion .rank-info a:hover .crest{transform:translateY(-4px) scale(1.14) rotate(-5deg)}
+ .motion .daily-info img{animation:chest 4.5s infinite ease-in-out}
+ .motion .daily:hover .daily-info img{animation:unlock .6s ease-out both}
+ .motion .hero,.motion .track-card,.motion .daily,.motion .rank-item,.motion .stage,.motion .experiment,.motion .answer{position:relative;isolation:isolate}
+ .motion .track-card{transition:transform .32s ease-out,border-color .26s,box-shadow .28s}
+ .motion :is(.track-card,.daily,.primary,.stage,.experiment,.answer,.rank-item,.hero)::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .35s;
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--light,var(--mint)) 14%,transparent),transparent 73%)
+ }
+ .motion :is(.track-card,.daily,.primary,.stage,.experiment,.answer,.rank-item,.hero).pointed::after{opacity:1}
+ .motion .hero.pointed:after{opacity:.58}
+ .motion .primary{position:relative;isolation:isolate;overflow:hidden}
+ .motion .primary.pointed:after{background:radial-gradient(80px circle at var(--mx) var(--my),#fff6,transparent)}
+ .motion .hero .primary::before{content:"";width:20px;position:absolute;height:150%;top:-25%;left:0;z-index:-1;transform:skewX(-26deg) translateX(-70px);background:#fff5;animation:shine 6s ease-in-out infinite}
+ .motion .btn svg,.motion .text-link svg,.motion .logo svg{transition:transform .2s}
+ .motion :is(.btn,.text-link):hover svg:last-child{transform:translateX(3px)}
+ .motion .logo:hover svg{transform:translateY(-2px) rotate(-8deg)}
+ .motion .track-card.pointed{
+  transform:perspective(850px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px);
+  border-color:color-mix(in srgb,var(--light) 73%,#10161f);
+  box-shadow:0 12px 26px -14px color-mix(in srgb,var(--light) 34%,transparent);
+  transition:transform .14s ease-out,border-color .25s,box-shadow .25s
+ }
+ .motion .track-card.pointed img{transform:scale(1.075) translate(calc((var(--mx) - 50%)*.044),calc((var(--my) - 50%)*.065))}
+ .motion .answer.right,.motion .feedback,.motion .stage>div:nth-child(2),.motion .prose section{animation:arrive .3s ease-out}
+ .motion .answer.wrong{animation:nudge .3s}
+ .motion .result img{animation:unlock .65s both}
+ .motion .result.promoted{background:radial-gradient(ellipse at 50% 26%,#16443688,transparent 64%),var(--panel);border-color:#336150}
+ .motion .result.promoted img{filter:drop-shadow(0 2px 15px #5af2bf54)}
+ .motion .xp-pop{position:absolute;display:block;pointer-events:none;left:calc(50% + min(24vw,118px));top:95px;color:#ffda77;font:700 clamp(17px,4vw,24px) Space;white-space:nowrap;animation:xp 1.65s forwards;text-shadow:0 2px 8px #142435}
+ .motion .streak:hover svg,.motion .fx-button.mint:hover svg{animation:twinkle .5s both}
+}
+@keyframes arrive{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes drift{0%{opacity:0;transform:none}31%{opacity:.8}65%{opacity:.4}100%{opacity:0;transform:translate(26px,-52px)}}
+@keyframes breathe{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:.84;transform:scale(1.12)}}
+@keyframes wing{0%,100%{transform:scaleY(.95)}48%{transform:scaleY(-.6)}}
+@keyframes fly{0%{transform:translate(20vw,20px);opacity:0}15%,78%{opacity:.82}70%{transform:translate(-10vw,4px)}100%{transform:translate(-20vw,20px);opacity:0}}
+@keyframes chest{0%,100%{transform:translateY(1px)}50%{transform:translateY(-5px);filter:drop-shadow(0 0 10px #eda6385c)}}
+@keyframes unlock{0%{transform:scale(.94)}40%{transform:translateY(-7px) rotate(-6deg) scale(1.1)}70%{transform:translateY(-2px) rotate(4deg) scale(1.04)}100%{transform:translateY(-3px) scale(1.07)}}
+@keyframes rank-light{0%,100%{filter:drop-shadow(0 4px 12px #05060966)}50%{filter:drop-shadow(0 1px 11px #fb8e403b) brightness(1.09)}}
+@keyframes shine{0%,70%{transform:skewX(-26deg) translateX(-70px)}91%,100%{transform:skewX(-26deg) translateX(274px)}}
+@keyframes nudge{25%{transform:translateX(-4px)}60%{transform:translateX(3px)}}
+@keyframes xp{0%{opacity:0;transform:translate(-50%,0)}23%,55%{opacity:1}100%{opacity:0;transform:translate(-50%,-94px)}}
+@keyframes twinkle{30%{transform:scale(1.22) rotate(15deg)}60%{transform:rotate(-8deg)}}
+@media(max-width:759px){.motion .birds{left:54%;top:10%}.motion .sunlight,.motion .reflection{display:none}}

@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {ArrowRight, Check, Swords, History, X, CheckCircle2, Lightbulb, RotateCcw,BookOpen} from 'lucide-react'
 import {useGame} from './state'
-import {course, tracks,names,dueIds,questionIds,begin,shuffled,answer,getQuestion,score,tiers,rankOf,rankNames,nextLesson} from './engine'
+import {course, tracks,names,dueIds,questionIds,begin,shuffled,answer,getQuestion,score,tiers,xpOf,rankOf,rankNames,nextLesson} from './engine'
 import type {Session} from './engine'
 import {art,colors,num} from './assets'
 import {Title, Bar,Back,LessonRow} from './shared'
@@ -64,14 +64,15 @@ function Result({s}:{s:Session}){
  const {user,set,today}=useGame()
  const rank=rankOf(user),total=score(s),l=getQuestion(s.ids[0]).lesson,lesson=s.mode==='lesson',passed=total>=2
  const next=nextLesson(user)
+ const promoted=Boolean(s.reward&&Math.floor((xpOf(user)-s.reward)/600)<rank-1)
  const missed=s.ids.filter((_,i)=>s.answers[i]!==1)
  const retry=()=>set({...user,session:begin(s.mode,s.ids,today)})
  const close=(where:string)=>{set({...user,session:undefined});go(where)}
- return <div className="narrow"><div className="panel result">
- <img width="112" src={art(s.mode==='daily'?'chest':'rank'+rank)} alt=""/>
- <div className="eyebrow">{titles[s.mode]}</div><h1>{lesson?(passed?'Lesson passed':'Take another run'):s.mode==='daily'?'Challenge complete':'Round complete'}</h1>
- <p>{total} / {s.ids.length} correct {s.reward? ' · +'+s.reward+' XP':''} · {rankNames[rank-1]}</p>
- <div className="actions">{lesson&&!passed?<button className="btn primary" onClick={retry}><RotateCcw size={16}/>Retry lesson</button>:<button className="btn primary" onClick={()=>close(lesson&&next?'lesson/'+next.id:'home')}>{lesson&&next?'Next lesson':'Dashboard'}<ArrowRight size={16}/></button>}
+ return <div className="narrow"><div className={'panel result'+(promoted?' promoted':'')}>
+ <img width="112" src={art(s.mode==='daily'&&!promoted?'chest':'rank'+rank)} alt=""/>
+ <div className="eyebrow">{titles[s.mode]}</div><h1>{promoted?'Rank up!':lesson?(passed?'Lesson passed':'Take another run'):s.mode==='daily'?'Challenge complete':'Round complete'}</h1>
+ {promoted&&<h2 className="mint">{rankNames[rank-1]}</h2>}<p>{total} / {s.ids.length} correct {s.reward? ' · +'+s.reward+' XP':''} · {rankNames[rank-1]}</p>
+ {!!s.reward&&<span className="xp-pop">+{s.reward} XP</span>}<div className="actions">{lesson&&!passed?<button className="btn primary" onClick={retry}><RotateCcw size={16}/>Retry lesson</button>:<button className="btn primary" onClick={()=>close(lesson&&next?'lesson/'+next.id:'home')}>{lesson&&next?'Next lesson':'Dashboard'}<ArrowRight size={16}/></button>}
  <button className="btn secondary" onClick={()=>close(lesson?'lesson/'+l.id:'practice')}>{lesson?'Read lesson':'Practice arena'}</button></div></div>
  {missed.length>0?<><h2 className="spaced">Review your misses</h2>{missed.map(id=>{const {lesson,quiz}=getQuestion(id);return <section className="panel miss" key={id}><h3>{quiz[0]}</h3><p className="mint"><CheckCircle2 size={16}/>{quiz[1]}</p><p>{quiz[4]}</p><a className="text-link" href={'#lesson/'+lesson.id}><BookOpen size={16}/>{lesson.title}</a></section>})}</>:null}
  </div>

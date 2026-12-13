@@ -7,6 +7,7 @@ import {Bar,Title} from './shared'
 import {useGame} from './state'
 import {NewsList} from './intel'
 import {go} from './nav'
+import {Landscape} from './effects'
 
 export function Ranks(){
  const {user}=useGame()
@@ -27,7 +28,7 @@ function Hero(){
  const start=user.reading||user.passed.length
  const max=rank===rankNames.length
  return <section className="hero" style={{backgroundImage:'url('+art('horizon')+')'}}>
- <div className="hero-content">
+ <Landscape/><div className="hero-content">
   <div className="rank-info">
    <a href="#ranks" aria-label="View rank ladder"><img className="crest" src={art('rank'+rank)} alt=""/></a>
    <div><div className="eyebrow">Rank {num(rank)}</div><h1>{rankNames[rank-1]}</h1></div>
@@ -47,7 +48,7 @@ function Hero(){
 function TrackCard({track:t,i}:{track:Track,i:number}){
  const {user}=useGame()
  const Icon=icons[t],ls=getTrack(t),n=ls.filter(l=>user.passed.includes(l.id)).length
- return <a href={'#learn/'+t} className="track-card" aria-label={names[t]+' · '+n+' of '+ls.length+' lessons passed'}>
+ return <a href={'#learn/'+t} className="track-card" data-track={t} aria-label={names[t]+' · '+n+' of '+ls.length+' lessons passed'}>
   <img src={art(t)} alt=""/>
   <div className="track-fade"/>
   <div className="track-content">
