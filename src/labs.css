@@ -1,0 +1,157 @@
+/* The three simulation benches share an instrument grid and illuminated controls. */
+.lab-bay{
+ --glass:#17112e; --phosphor:#93d8ff; --pulse:#ff9eda; --lilac:#ccb6ff;
+ --grid:linear-gradient(#997cf512 1px,transparent 1px) 0 0/20px 20px,
+ linear-gradient(90deg,#997cf512 1px,transparent 1px) 0 0/20px 20px,
+ radial-gradient(ellipse at 50% 70%,#4d2b7980,transparent 75%),#0d0a21;
+}
+.lab-bay .bench-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+.lab-bay .bench-tabs a,.lab-bay fieldset .tabs button,.lab-bay .lab-presets button{
+ background:#191331;border:1px solid #45395f;border-radius:6px;min-height:42px;color:#d0c7eb
+}
+.lab-bay .bench-tabs a{font:600 16px Space;gap:10px;padding:12px;min-height:50px}
+.lab-bay .bench-tabs svg{color:var(--lilac)}
+.lab-bay .bench-tabs a.selected,.lab-bay fieldset .tabs button.selected{
+ color:white;background:linear-gradient(105deg,#483389,#7b3c8b);
+ border-color:#cf94fb;box-shadow:inset 0 -2px #fba4e0,0 2px 16px #803dec30
+}
+.lab-bay .bench-tabs .selected svg{color:#fef3ff;filter:drop-shadow(0 0 6px #ffa3dc)}
+.lab-bay :is(.bench-tabs,.lab-presets,.experiment .tabs) :is(a,button):hover{border-color:var(--pulse);color:white}
+.lab-bay .steps{gap:0;margin:22px 0 20px}
+.lab-bay .steps button{position:relative;padding:0;display:grid;justify-items:center;gap:6px;color:#bbb5d9;border:none;font:500 13px Inter}
+.lab-bay .steps button[aria-pressed]{background:none}
+.lab-bay .steps button:not(:last-child):after{
+ content:"";position:absolute;top:20px;left:calc(50% + 26px);width:calc(100% - 52px);height:3px;pointer-events:none;
+ background:repeating-linear-gradient(90deg,#63558e 0 5px,transparent 5px 9px)
+}
+.lab-bay .steps .traced:not(:last-child):after{background:linear-gradient(90deg,#a48cff,#ff8fcf,#91d6ff);box-shadow:0 0 8px #f85bcc70}
+.lab-bay .steps button span{display:grid;place-items:center;width:42px;height:42px;background:#1d1734;border:1px solid #544475;border-radius:11px;margin:0;transition:.22s}
+.lab-bay .steps .traced span{color:var(--phosphor);border-color:#69c8ff99;background:#1b294a}
+.lab-bay .steps button:is([aria-pressed=true],:hover){color:white}
+.lab-bay .steps button:is([aria-pressed=true],:hover) span{border-color:var(--pulse);color:white;background:linear-gradient(160deg,#6f41bf,#a33977);box-shadow:0 0 20px #ef5bc357,inset 0 0 10px #ffffff29}
+.lab-bay .stage,.lab-bay .experiment{
+ display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px 30px;
+ padding:clamp(18px,3vw,32px);background:linear-gradient(110deg,#1b1535f5,#100f24f5);border:1px solid #4b386b
+}
+.lab-bay .trace-copy{grid-column:1;grid-row:1;align-self:center}
+.lab-bay .stage :is(h2,p){max-width:none}
+.lab-bay :is(.stage,.experiment,.context) p{color:#d2cde5}
+.lab-bay .explain,.lab-bay .stage>.row{grid-column:1/-1}
+.lab-bay .explain{margin:0;border-left:2px solid #ffb387;background:linear-gradient(95deg,#ff945e16,#f782cf09);border-radius:4px}
+.lab-bay .eyebrow{color:var(--lilac)}
+.bench-screen,.lab-bay .readout{
+ color:var(--phosphor);border:1px solid #5d488a;border-radius:10px;background:var(--grid);
+ font:13px Plex,monospace;box-shadow:inset 0 0 0 5px #100b22,0 2px 12px #06031f
+}
+.bench-screen{grid-column:2;display:flex;flex-direction:column;padding:6px;min-height:218px;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .16s}
+.screen-bar{display:flex;gap:6px;align-items:center;padding:8px 11px;background:var(--glass);border-bottom:1px solid #463674;color:var(--lilac);text-transform:uppercase;font-size:11px;letter-spacing:.075em}
+.screen-bar span{margin-right:auto}
+.screen-bar i{width:6px;height:6px;background:var(--phosphor)}
+.screen-bar i+i{background:var(--lilac)}
+.screen-bar i:last-child{background:var(--pulse)}
+.work-display{position:relative;display:flex;flex:1;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:14px;overflow:hidden}
+.lab-scout{width:110px;max-height:94px;object-fit:contain;filter:drop-shadow(0 6px 14px #8a57ff91)}
+.prompt-text,.streamed{color:white;text-align:center;line-height:1.7;text-shadow:0 0 12px #d992ff}
+.streamed{text-align:left;font-size:15px;max-width:24ch}
+.work-display :is(.prompt-text,.streamed) i{display:inline-block;width:8px;height:1em;vertical-align:middle;background:var(--pulse);margin-left:5px}
+.token-strip,.gpu-pair{display:flex;gap:4px;width:100%;justify-content:center;align-items:center}
+.token-strip div,.gpu-pair>div:not(.data-link){display:grid;gap:10px;justify-items:center;flex:1;font-size:12px}
+.token-strip b,.gpu-pair b{background:#422976;color:white;border:1px solid #8157d6;padding:8px 0;border-radius:5px;width:100%;text-align:center;font-weight:500}
+.token-strip div:nth-child(even) b,.gpu-pair>div:nth-child(2) b{background:#6a336c;border-color:#b36ab6}
+.gpu-pair{position:relative;gap:23%;color:white}
+.gpu-pair small{position:absolute;top:115%;color:var(--pulse);font-size:14px}
+.processing{display:grid;grid-template-columns:repeat(6,1fr);width:100%;max-width:86px;gap:3px;background:#161135;padding:7px;border:1px solid #8c6cf4;box-shadow:0 0 12px #7e3ff34f}
+.processing i{aspect-ratio:1;background:var(--phosphor)}
+.gpu-pair>div:nth-child(2) i{background:var(--pulse)}
+.data-link{width:23%;position:absolute;display:grid;gap:6px;bottom:12px;overflow:hidden}
+.data-link i{height:2px;background:#a38cfb}
+.data-link i:after{content:"";display:block;width:30%;background:var(--phosphor);height:100%;box-shadow:0 0 6px #9dceff}
+.prediction{display:grid;width:100%;gap:14px}
+.prediction div{display:flex;align-items:center;gap:8px;font-size:12px}
+.prediction span{width:7ch;color:white}
+.prediction i{background:linear-gradient(90deg,#a177fa,#ff9eda);height:9px}
+.lab-bay .experiment{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lab-presets{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.lab-bay .lab-presets button{font:12px Plex;padding:7px;min-height:34px;background:#2d214c}
+.lab-bay fieldset .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lab-bay fieldset .tabs button{padding:6px 0}
+.lab-bay .slider input{
+ display:block;appearance:none;border-radius:1px;background:linear-gradient(90deg,#7ca9ff,#af72ff,#ff8fd0) no-repeat #3c315e;
+ height:7px;border-block:10px solid transparent;background-clip:padding-box;margin-top:4px;box-sizing:content-box
+}
+.lab-bay .slider input::-webkit-slider-thumb{appearance:none;width:15px;height:20px;border-radius:3px;background:#fff7fc;border:2px solid #e396ff;box-shadow:0 0 15px #b47ef7}
+.lab-bay .slider input::-moz-range-thumb{width:12px;height:17px;border-radius:3px;background:#fff7fc;border:2px solid #e396ff}
+.lab-bay .slider output{font:14px Plex;color:var(--phosphor)}
+.lab-bay .slider,.lab-bay fieldset{margin-top:17px}
+.lab-bay .readout{padding:clamp(16px,2vw,26px)}
+.capacity{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:8px 0 16px}
+.lab-bay .capacity strong{font-size:clamp(30px,3vw,40px);margin:0;color:white;letter-spacing:-.04em}
+.capacity span{font:12px Plex;color:var(--pulse)}
+.lab-bay .readout p{font:14px/1.6 Inter}
+.lab-bay .readout .formula,.lab-bay .context .formula{font:13px/1.5 Plex;color:var(--lilac);margin:12px 0 0}
+.device-rack{display:grid;gap:5px;background:#0e0c24;padding:7px;border:1px solid #56447e;border-radius:6px;margin-bottom:15px}
+.device-rack>div{display:flex;gap:9px;align-items:center;padding:6px 8px;font-size:11px;border:1px solid #3a3254;color:#998fb4;background:#1e1938}
+.device-rack>div.occupied{color:white;border-color:#8e6cd1;background:#31265a}
+.device-rack small{min-width:7ch;text-align:right;font-size:11px}
+.device-rack i{height:12px;flex:1;background:#151029;mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px)}
+.device-rack b{display:block;background:linear-gradient(90deg,#88dbff,#ad8fff 58%,#ffa6d4);height:100%;transition:width .24s}
+.device-rack.dense{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.device-rack.dense>div{padding:3px}
+.device-rack.dense :is(small,span){display:none}
+.device-rack.dense i{height:10px}
+.lab-bay .metrics{justify-content:space-between;gap:4px;background:var(--glass);border-block:1px solid #453969;padding:14px 6px;margin:16px 0}
+.lab-bay .metrics strong{color:var(--phosphor)}
+.lab-bay .metrics>div:nth-child(2) strong{color:var(--pulse)}
+.lab-bay .metrics>div:nth-child(3) strong{color:var(--lilac)}
+.lab-bay .wafer{padding:14px 0;background:var(--grid);border-radius:12px}
+.lab-bay .wafer svg{width:min(88%,310px);filter:drop-shadow(0 0 12px #673cff4a)}
+.lab-bay .wafer rect:hover{fill:white;stroke:#fff;stroke-width:1.2}
+.lab-bay .wafer p{display:flex;gap:16px;justify-content:center;font:12px Plex;color:white}
+.lab-bay .wafer span:before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;background:#a094ff}
+.lab-bay .wafer span+span:before{background:#ff9384}
+.lab-bay .context .formula{margin-bottom:12px}
+@media(max-width:759px){
+ .lab-bay.labs .bench-tabs{gap:5px}
+ .lab-bay.labs .bench-tabs a{flex-direction:column;gap:6px;font:600 clamp(11px,3.1vw,14px) Space;padding:10px 2px;text-align:center}
+ .lab-bay .stage,.lab-bay .experiment{grid-template-columns:minmax(0,1fr);gap:18px}
+ .bench-screen{grid-column:1;min-height:176px}
+ .lab-bay .trace-copy{grid-row:2}
+ .lab-scout{max-height:70px}
+ .lab-bay .steps{margin:16px 0;grid-template-columns:repeat(6,1fr)}
+ .lab-bay .steps button{font-size:11px}
+ .lab-bay .steps button span{width:34px;height:34px}
+ .lab-bay .steps button:not(:last-child):after{top:16px;left:calc(50% + 19px);width:calc(100% - 38px)}
+ .lab-bay .work-display{padding:10px}
+ .lab-bay .wafer svg{width:min(78%,240px)}
+ .lab-bay .experiment h2{margin-bottom:6px}
+ .lab-bay :is(.stage,.experiment,.context) p{font-size:14px}
+ .lab-bay .lab-presets button{flex:1;padding:5px 2px;font-size:11px}
+ .lab-bay .metrics{margin:11px 0}
+ .lab-bay .explain{padding:12px;gap:8px}
+ .lab-bay .experiment .formula{font-size:12px}
+ .gpu-pair{width:min(100%,250px)}
+ .prediction{max-width:310px}
+ .token-strip{max-width:310px}
+}
+@media(max-width:375px){
+ .lab-bay .steps button{font-size:10px}
+ .lab-bay .token-strip div,.lab-bay .lab-presets button{font-size:10px}
+ .lab-bay .stage,.lab-bay .experiment{padding:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .motion .lab-scout{animation:lab-float 3.6s ease-in-out infinite}
+ .motion .work-display :is(.prompt-text,.streamed) i{animation:lab-pulse 1s steps(2) infinite}
+ .motion .streamed span{animation:lab-write .16s both}
+ .motion .processing i{animation:lab-pulse 1.4s ease-in-out infinite}
+ .motion .data-link i:after{animation:lab-tx 1.4s linear infinite}
+ .motion .data-link i+i:after{animation-direction:reverse}
+ .motion .lab-bay .prediction i{animation:lab-fill .5s ease-out;transform-origin:left}
+ .motion .lab-bay .wafer svg circle:first-of-type{animation:lab-orbit 90s linear infinite}
+ .motion .lab-bay .steps button:hover span{transform:translateY(-3px)}
+}
+@keyframes lab-float{50%{transform:translateY(-6px)}}
+@keyframes lab-fill{from{transform:scaleX(0)}}
+@keyframes lab-write{from{opacity:0}}
+@keyframes lab-pulse{50%{opacity:.15}}
+@keyframes lab-tx{from{transform:translateX(-100%)}to{transform:translateX(334%)}}
+@keyframes lab-orbit{to{transform:rotate(1turn)}}

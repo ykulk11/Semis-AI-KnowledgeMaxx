@@ -3,10 +3,10 @@ import {Sparkles,Volume2,VolumeX,Check} from 'lucide-react'
 import {colors} from './assets'
 import type {Track} from './types'
 import {useGame} from './state'
-import {rankOf,score} from './engine'
+import {rankOf,score,xpOf} from './engine'
 import './effects.css'
 
-const mint='#61ffd0',gold='#ffc25f',ice='#e2fffc'
+const mint='#d7a2ff',gold='#ffc25f',ice='#fff4fa'
 const systemMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
 function preference(k:string){
  try{return localStorage.getItem('sq-'+k)==='1'}catch{return false}
@@ -131,26 +131,42 @@ function runPixels(){
  const move=(e:PointerEvent)=>{
   if(e.pointerType==='touch')return
   const target=e.target as Element
-  const card=target.closest<HTMLElement>('.track-card,.hero,.daily,.primary,.rank-item,.answer,.stage,.experiment')
+  const card=target.closest<HTMLElement>('.shelf a[data-track],.rank-stop,.arena-tile,.arena-rank,.rail-pass,.scene,.reader-hero,.district,.hud,.daily,.primary,.rank-item,.answer,.stage,.experiment,.mini button,.lesson-row,.cycle button,.effects-menu button')
   if(hot!==card){clear();hot=card}
   const x=e.clientX,y=e.clientY
-  const color=card?.dataset.track?colors[card.dataset.track as Track]:card?.classList.contains('daily')?gold:mint
+  const color=(card?.dataset.track&&colors[card.dataset.track as Track])||(card?.matches('.daily,.daily-hud')?gold:mint)
   if(card){
    const r=card.getBoundingClientRect(),u=(x-r.left)/r.width,v=(y-r.top)/r.height
    card.style.setProperty('--mx',(100*u).toFixed(1)+'%')
    card.style.setProperty('--my',(100*v).toFixed(1)+'%')
    card.style.setProperty('--rx',((.5-v)*5).toFixed(2)+'deg')
    card.style.setProperty('--ry',((u-.5)*5).toFixed(2)+'deg')
-   card.style.setProperty('--light',color)
+   if(!card.matches('.district,.mini button'))card.style.setProperty('--light',color)
    card.classList.add('pointed')
   }
   const now=performance.now(),d=Math.hypot(x-lastX,y-lastY)
   if(d<4||now-lastTime<10)return
-  const steps=now-lastTime>100||d>170?1:Math.min(6,Math.ceil(d/10))
+  const continuous=now-lastTime<95&&d<190
+  const steps=continuous?Math.min(10,Math.ceil(d/7)):1
+  const speed=continuous?Math.min(1,d/(now-lastTime)/3):0
+  const ux=(x-lastX)/d,uy=(y-lastY)/d
+  if(speed>.24){
+   for(const p of pixels){
+    const dx=p.x-x,dy=p.y-y,distance=Math.hypot(dx,dy)
+    if(distance>1&&distance<45){
+     const force=(1-distance/45)*speed*32
+     p.vx+=force*dx/distance
+     p.vy+=force*dy/distance
+    }
+   }
+  }
   for(let i=0;i<steps;i++){
    const dx=x-(x-lastX)*i/steps,dy=y-(y-lastY)*i/steps
    const dice=Math.random()
-   emit(dx-1,dy+3,(Math.random()-.5)*48,-Math.random()*48,.22+.32*Math.random(),dice<.17?ice:color,dice<.19?3.4:2.75+2*Math.random(),60,dice<.19)
+   const momentum=speed*(45+Math.random()*90),spread=(Math.random()-.5)*(22+95*speed)
+   const tint=dice<.12?ice:dice<.26?(card?'#ffdf71':'#ff70cb'):card?color:['#ff97a4','#ff88d2','#d7a2ff','#ab9bff','#94c9ff'][Math.floor((now/95+i)%5)]
+   emit(dx-1,dy+3,ux*momentum-uy*spread,uy*momentum+ux*spread-25,.24+.24*Math.random(),tint,dice<.19?3:2+2*Math.random(),80+50*speed,dice<.19)
+   if(i===0&&speed>.4)emit(dx,dy,-ux*36,-uy*36,.24,ice,2,16,true)
   }
   lastX=x;lastY=y;lastTime=now
  }
@@ -159,7 +175,12 @@ function runPixels(){
   const el=e.target as Element
   if(el.closest('input,select,textarea'))return
   const item=el.closest<HTMLElement>('[data-track]')
-  burst(e.clientX,e.clientY,13,[item?colors[item.dataset.track as Track]:mint,ice,gold])
+  const district=el.closest('.district')
+  burst(e.clientX,e.clientY,district?30:13,[(item&&colors[item.dataset.track as Track])||mint,ice,gold])
+  if(district){
+   const r=district.getBoundingClientRect()
+   burst(r.left+r.width/2,r.top+8,18,[getComputedStyle(district).getPropertyValue('--light'),ice])
+  }
  }
  const reward=(e:Event)=>{
   const type=(e as CustomEvent<string>).detail
@@ -202,7 +223,7 @@ export function QuestFeedback(){
    if(s.answers.at(-1)===1){fire('answer');if(sound)tones([660,880,1108],.048)}
    else if(sound)tones([392,330],.03)
   }else if(s.index===s.ids.length&&s.index>last.index&&(s.reward||score(s)===s.ids.length)){
-   const promoted=rankOf(user)>rankOf({...user,passed:user.passed.filter(id=>s.mode!=='lesson'||id!==s.ids[0].split('~')[0]),dailies:s.mode==='daily'?{...user.dailies,[s.day]:0}:user.dailies})
+   const promoted=rankOf(user)-1>Math.floor((xpOf(user)-(s.reward??0))/600)
    fire(promoted?'promotion':'pass')
    if(sound)tones(promoted?[523,659,784,1047,1318,1568,2093]:[523,659,784,1047],.055)
   }

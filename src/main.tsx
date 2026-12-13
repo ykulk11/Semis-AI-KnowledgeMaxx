@@ -1,7 +1,7 @@
 import {useEffect,useState,useCallback,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {LayoutDashboard,BookOpen,Swords,FlaskConical,Radio,Search,Flame,Download,Upload,ArrowRight} from 'lucide-react'
-import {Dashboard,ProfileLink,ProfileActivity,Ranks,Stats} from './dashboard'
+import {Map,BookOpen,Swords,FlaskConical,Radio,Search,Flame,Download,Upload,ArrowRight} from 'lucide-react'
+import {Dashboard,ProfileLink,ProfileActivity,Collection,Ranks,Stats} from './dashboard'
 import {SearchBox,Library,Reader} from './learn'
 import {Practice,Quiz} from './practice'
 import {Labs} from './labs'
@@ -13,12 +13,16 @@ import type {User,Mode} from './engine'
 import {Dialog,Title} from './shared'
 import {go} from './nav'
 import './style.css'
+import './night.css'
+import {art} from './assets'
 import {EffectsMenu,QuestFeedback} from './effects'
-const nav=[['home','Dashboard',LayoutDashboard],['learn','Learn',BookOpen],['practice','Practice',Swords],['labs','Labs',FlaskConical],['intel','Intel',Radio]] as const
+document.documentElement.style.setProperty('--lesson-art','url('+art('lessons')+')')
+document.documentElement.style.setProperty('--city-art','url('+art('city')+')')
+const nav=[['home','City map',Map],['learn','Learn',BookOpen],['practice','Practice',Swords],['labs','Labs',FlaskConical],['intel','Intel',Radio]] as const
 function Header({page,search}:{page:string,search:()=>void}){
  const {user,today}=useGame()
  return <header><div className="container topbar">
-  <a className="logo" href="#home"><svg width="34" height="34" viewBox="0 0 36 36" fill="currentColor"><path d="M18 1 35 10 18 19 1 10Z"/><path d="m1 18 5-2.7L18 22l12-6.7 5 2.7-17 9Z" opacity=".88"/><path d="m1 26 5-2.7L18 30l12-6.7 5 2.7-17 9Z" opacity=".7"/></svg>StackQuest</a>
+  <a className="logo" href="#home"><svg width="34" height="34" viewBox="0 0 36 36" fill="#ffb677"><path d="M18 1 35 10 18 19 1 10Z"/><path d="m1 18 5-2.7L18 22l12-6.7 5 2.7-17 9Z" fill="#ff83b5"/><path d="m1 26 5-2.7L18 30l12-6.7 5 2.7-17 9Z" fill="#ad91ff"/></svg>Stack<span>Quest</span></a>
   <nav>{nav.map(([id,label,Icon])=><a key={id} href={'#'+id} aria-current={id===page?'page':undefined}><Icon size={18}/>{label}</a>)}</nav>
   <div className="tools">
   <EffectsMenu/><button className="icon find" aria-label="Search" title="Search (⌘K or Ctrl+K)" onClick={search}><Search size={20}/></button>
@@ -34,8 +38,8 @@ function Profile(){
   const a=document.createElement('a');a.download='stackquest-'+dayOf()+'.json'
   a.href=URL.createObjectURL(new Blob([JSON.stringify(user)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
  }
- return <div className="wide"><Title title="Your progress" sub="Your rank, lessons and review history stay in this browser."><a className="btn secondary" href="#ranks">Rank ladder<ArrowRight size={16}/></a></Title>
- <Stats/><ProfileActivity/>
+ return <div className="wide profile"><Title title="Your progress" sub="Your rank, lessons and review history stay in this browser."><a className="btn secondary" href="#ranks">Rank ladder<ArrowRight size={16}/></a></Title>
+ <Stats/><Collection/><ProfileActivity/>
  <div className="panel transfer"><h2>Take your progress with you</h2><p>Export a backup before you switch browsers or devices. Import it to continue from there.</p>
  <div className="actions"><button className="btn tint" onClick={download}><Download size={16}/>Export progress</button>
  <label className="btn secondary"><Upload size={16}/>Import progress<input className="hidden-input" type="file" accept=".json" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>4000000)throw Error();importUser(recover(JSON.parse(await file.text())));msg('')}catch{msg('Please choose a valid StackQuest progress file.')}}}/></label></div>
@@ -75,7 +79,7 @@ function App(){
   window.addEventListener('hashchange',change);window.addEventListener('keydown',keys);window.addEventListener('storage',sync)
   return()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',keys);window.removeEventListener('storage',sync);clearInterval(tick)}
  },[])
- useEffect(()=>{if(page!=='learn'||lastPage.current!=='learn')window.scrollTo(0,0);lastPage.current=page;document.title=(page==='lesson'?lookup[args[0]]?.title:nav.find(n=>n[0]===page)?.[1])||'StackQuest';if(document.title!=='StackQuest')document.title+=' · StackQuest'},[path])
+ useEffect(()=>{if((page!=='learn'||lastPage.current!=='learn')&&(page!=='home'||lastPage.current!=='home'))window.scrollTo(0,0);lastPage.current=page;document.title=(page==='lesson'?lookup[args[0]]?.title:nav.find(n=>n[0]===page)?.[1])||'StackQuest';if(document.title!=='StackQuest')document.title+=' · StackQuest'},[path])
  function set(u:User){save(u);try{localStorage.setItem(key,JSON.stringify(u))}catch{warning(true)}}
  function start(mode:Mode,ids:string[],force=false){
   if(!force&&user.session&&user.session.reward===undefined&&user.session.answers.length>0){confirm({mode,ids});return}
@@ -87,9 +91,9 @@ function App(){
  }
  return <State.Provider value={{user,set,today,start,daily,feed,feedState,reload}}>
  <Header page={page==='lesson'?'learn':page==='quiz'?'practice':page||'home'} search={()=>showSearch(true)}/>
- <QuestFeedback/><main className="container" key={page}>
+ <QuestFeedback/><main className="container" key={page||"home"}>
  {storage&&<p role="alert">Storage unavailable. Export progress before leaving.</p>}
- {page==='learn'?<Library args={args}/>:page==='lesson'&&Object.hasOwn(lookup,args[0])?<Reader key={args[0]} lesson={lookup[args[0]]}/>:page==='practice'?<Practice/>:page==='quiz'?<Quiz/>:page==='ranks'?<Ranks/>:page==='intel'?<Intel/>:page==='profile'?<Profile/>:page==='labs'?<Labs tab={args[0]}/>:<Dashboard/>}
+ {page==='learn'?<Library args={args}/>:page==='lesson'&&Object.hasOwn(lookup,args[0])?<Reader key={args[0]} lesson={lookup[args[0]]}/>:page==='practice'?<Practice/>:page==='quiz'?<Quiz/>:page==='ranks'?<Ranks/>:page==='intel'?<Intel/>:page==='profile'?<Profile/>:page==='labs'?<Labs tab={args[0]}/>:<Dashboard route={args[0]}/>}
  </main>
  {search&&<SearchBox close={()=>showSearch(false)}/>}
  {replace&&<Dialog title="Start new quiz" close={()=>confirm(undefined)}><h2>Start a new quiz?</h2><p>This will close your current quiz. Answered questions stay in your review history.</p><div className="actions"><button className="btn primary" onClick={()=>start(replace.mode,replace.ids,true)}>Start new quiz</button><button className="btn secondary" onClick={()=>{confirm(undefined);go('quiz')}}>Resume current</button></div></Dialog>}
