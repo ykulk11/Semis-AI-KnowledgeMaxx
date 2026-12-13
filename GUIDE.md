@@ -8,6 +8,14 @@ Pass with two correct answers to earn 50 XP once. Every 600 XP earns a new rank,
 
 Progress stays in local storage on the current browser and origin. Click your avatar for backup export and import. The site has no user accounts, shared leaderboard or tracking service.
 
+## Getting around Neon City
+
+Select a district on the [City map](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#home). Your courier flies there and the panel below the skyline offers your next lesson. Use the arrow buttons to switch districts, or use the arrow keys while a district sign has keyboard focus. Zoom in and drag to explore. On a phone, swipe the skyline or tap the small map. The sparkle button controls pixel motion and sound. Device settings for reduced motion take priority.
+
+In [Learn](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#learn), select a stop on the district line to narrow the library to that subject. Select it again to see every subject. You can combine that filter with rank, bookmarks and search. Inside a lesson, use the ten numbered stops to move through its district. Switch to **In plain English** for an analogy, a real trade-off and a misconception to watch for. Each lesson quiz you pass lights up an icon in [your collection](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#profile).
+
+Try tracing a prompt through the stack, changing the precision of model weights, or sampling defects on a wafer in Labs. The dial in Intel selects a publisher. Read a headline at its original source or follow the lesson link for context.
+
 ## Run the project
 
 Use Node 24 or newer and npm. Install dependencies with `npm ci`. Start the local server with `npm run dev`. Run the course and engine tests with `npm run check`. Build with `npm run build`. Serve the static output with `npm run preview`.
