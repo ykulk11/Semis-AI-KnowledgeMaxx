@@ -71,3 +71,13 @@ ROW 4, orange, tangerine and gold: network hub with many cable plugs, mirrors bo
 ROW 5, bubblegum pink and magenta: robot with trophy, digital stopwatch, stacked pink glowing books, rocket sending glowing pink data, checkmark over shiny coin.
 ROW 6, golden yellow and amber: hourglass, document with stamp, rising golden stack of memory, gold token with star, small city of server buildings.
 COUNT CHECK: exactly 5 squares horizontally by 6 squares vertically. Keep the background very dark and give each sprite breathing room.
+
+## Midnight rain
+
+The alternate city plate is in `src/art/moon.webp`. The built-in image generator used the original sunset city as its layout reference. In the app, the sky, rail and signs respond independently. Code draws rain, traffic, rooftop lights and steam.
+
+> Use the supplied original pixel city artwork as a precise layout reference, create the ALTERNATE MIDNIGHT edition of this same video game background. Keep exact 16:9 frame, all six architectural landmarks in precisely the same places and scale, keep the exact perspective, skyline and composition for a seamless day/night switch in a game. Clean pixel art, sharp pixel clusters. Turn this sunset into a gorgeous moody cinematic dark blue rainy night with much richer contrast, luminous reflections on the wet buildings and winding river, cobalt blue iridescent atmospheric haze in the distance, softly glowing cherry blossoms and hot pink reflections. Dark ink black shapes in foreground. The supersized striped sun is now an ethereal glowing pale icy lavender full moon with exquisitely pixelated craters and thin lavender clouds passing in front, in a deep midnight navy star field. A single gorgeous spectral flying koi fish made of little flowing ribbons of rose pink holographic light arcs over and to the left of the moon like a starsign in the dark sky. The left spire is brilliant sapphire blue, the network globe is lavender, the trading tower gold, the laid-flat chip on the lower left has lines of luminous coral pink light and no green or mint, the satellites in the lower middle orange, the small hologram robot in the lower right candy pink. An inviting sci-fi open world arcade environment for discovering an interconnected city. Keep the height of the buildings relative to the frame identical. No text, no signage, no UI, no borders. No raindrop streaks (will be added by code).
+
+## Sound
+
+Foundry After Hours and Switchyard are original instrumentals synthesized for StackQuest. The public player uses `src/art/afterhours.mp3` and `src/art/switchyard.mp3`. The public build includes no recordings from a personal music library.

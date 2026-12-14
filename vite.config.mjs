@@ -19,6 +19,6 @@ function liveFeed(server) {
   })
 }
 export default defineConfig({
-  base:'./', build:{assetsInlineLimit:2000000, modulePreload:false},
+  base:'./', build:{assetsInlineLimit:0, modulePreload:false},
   plugins:[{name:'rss',configureServer:liveFeed,configurePreviewServer:liveFeed}]
 })

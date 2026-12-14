@@ -16,6 +16,21 @@ In [Learn](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#learn), select a st
 
 Try tracing a prompt through the stack, changing the precision of model weights, or sampling defects on a wafer in Labs. The dial in Intel selects a publisher. Read a headline at its original source or follow the lesson link for context.
 
+## City controls and sound
+
+Hover, tap or focus a sign to see its completion, concepts and connections. Drag the radar to explore, then release to snap to the nearest district. The outlined area tracks the camera. Use the sun or moon to swap sunset and midnight. The sparkle menu controls motion, CRT scanlines and sound effects. Hover over the flame or daily timer to check your streak or the local reset. Select the moving headline to open the feed, or pause it with the button on the right.
+
+Open **Neon Deck** (the cassette on small screens) and press Play. Collapse the player and the same track continues across the five tabs. Shuffle starts on. The playlist button shows the current queue. Music mute and SFX work independently. Switch on SFX for the pin, button, drawer and XP sounds.
+
+Use **Add music** to select multiple audio files or ZIPs, up to 384 MB and 400 tracks per import. Supported extensions are MP3, M4A, WAV, FLAC and OGG. Playback depends on browser codecs. The browser unpacks, deduplicates and stores songs in IndexedDB on this device. No music is uploaded. The trash button removes the browser copies after confirmation. Clearing site data also removes them. Progress exports contain no audio. On another browser, add your files again.
+
+## Extending the experience
+
+- Change the built-in array in `src/tracks.js`. Each entry has a title, artist, URL and optional fallback URL. Use HTTPS with CORS enabled for hosted audio. The two bundled instrumentals work offline. For a personal build, drop files into `src/music/` and build locally. Git ignores that directory, but **the build will include its contents**. Keep that build private.
+- `src/deck.tsx` holds one persistent audio element. Its analyser measures 12 frequency bands and uses the lowest three for the district pulse. `src/library.ts` handles imports and `src/sfx.ts` synthesizes cues.
+- `src/terminal.tsx` holds the district coordinates, connections, radar, progress previews and news drawer. Edit the pixel paths and vent locations in `src/weather.tsx` if you replace a skyline. `src/effects.tsx` handles cursor physics and reward effects.
+- Add lessons in `src/data` with stable identifiers, a district, rank, definitions, sources, quiz questions and matching plain-English notes. Update district totals, artwork and tests when expanding beyond the current ten lessons per district.
+
 ## Run the project
 
 Use Node 24 or newer and npm. Install dependencies with `npm ci`. Start the local server with `npm run dev`. Run the course and engine tests with `npm run check`. Build with `npm run build`. Serve the static output with `npm run preview`.
@@ -32,4 +47,4 @@ The wafer and memory experiments are simplified models. Illustrative inputs are 
 
 ## Built with
 
-React, Vite, TypeScript, Lucide, Inter, Space Grotesk, IBM Plex Mono and fast-xml-parser. The pixel art was generated for StackQuest using the built-in image generator. Art generation prompts and processed WebP asset paths are in ARTWORK.md.
+React, Vite, TypeScript, Lucide, Inter, Space Grotesk, IBM Plex Mono, fflate and fast-xml-parser. The pixel art was generated for StackQuest using the built-in image generator. Art generation prompts and processed WebP asset paths are in ARTWORK.md.
