@@ -481,3 +481,17 @@
  .ln-street:is(:hover,:focus-visible),.ln-facade-link:is(:hover,:focus-visible),
  .ln-signpost:hover,.ln-direction:hover,.ln-transfer-sign:hover{transform:none}
 }
+
+/* Mobile QA pass: the all-districts library renders 10 street scenes
+   plus 130 lesson rows (~9.5k DOM nodes). content-visibility lets the
+   browser skip layout/paint for off-screen streets and rows, which is
+   the difference between smooth and janky scrolling on low-end phones.
+   contain-intrinsic-size reserves space so the scrollbar stays honest. */
+.ln-street{content-visibility:auto;contain-intrinsic-size:auto 240px}
+.ln-terrace,.ln-signposts{content-visibility:auto;contain-intrinsic-size:auto 900px}
+@media(max-width:759px){
+ .ln-tools .tabs button{min-height:44px}
+ .ln-line-head .text-link{min-height:44px}
+ .ln-elevations button{min-height:44px}
+ .ln-addresses a{min-height:44px}
+}

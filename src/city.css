@@ -548,3 +548,12 @@ body:not(:has(.city)) .lesson-row:hover img{filter:drop-shadow(0 0 9px #7578fd70
  .city .district-glow,.city .city-sign-meter i b{transition:none}
  .city .city-fog,.city .city-sign strong em{animation:none!important}
 }
+
+/* Mobile QA pass: district beacons were 28x24 tap targets when their
+   sign is collapsed. Pad the button hit area without moving the art,
+   and give the mission cycle arrows a full-size target. */
+@media(max-width:759px){
+ .district{padding:10px}
+ .cycle button{width:40px;height:44px}
+ .wire button{min-width:40px;min-height:40px}
+}

@@ -569,3 +569,8 @@
   .arena .arena-dock-sub{display:none}
   .arena .arena-count button{font-size:14px}
 }
+
+/* Mobile QA pass: tap targets. */
+@media(max-width:759px){
+ .arena .arena-mix{min-height:44px}
+}

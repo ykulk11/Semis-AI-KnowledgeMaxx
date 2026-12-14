@@ -244,7 +244,7 @@ body:has(dialog[open]){overflow:hidden}
  .ready{flex-wrap:wrap}
 }
 @media(min-width:760px) and (max-width:889px){
- nav a svg{display:none}.topbar{height:65px}.tools{gap:12px}
+ .topbar nav a svg{display:none}.topbar{height:65px}.tools{gap:12px}
  .reader-grid{grid-template-columns:minmax(0,1fr) 230px}
  .terms{padding:17px}
  .reader-grid .terms .btn{font-size:13px;padding-inline:7px}
@@ -253,10 +253,12 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:759px){
  .container{width:calc(100% - 36px)}
  main.container{padding:18px 0 100px}
- nav{position:fixed;bottom:0;left:0;right:0;padding:0 4px env(safe-area-inset-bottom);height:calc(65px + env(safe-area-inset-bottom));background:#0d0a22fc;border-top:1px solid var(--line);z-index:10;gap:0}
- nav a{flex:1;font-size:11px;flex-direction:column;justify-content:center;gap:6px}
- nav a svg{width:20px;height:20px}
- nav a[aria-current]:after{inset:-1px 16% auto}
+ /* Scope to the header nav only: bench-tabs, ln-elevations and
+    ln-addresses are also <nav> and must stay in flow on mobile. */
+ .topbar nav{position:fixed;bottom:0;left:0;right:0;padding:0 4px env(safe-area-inset-bottom);height:calc(65px + env(safe-area-inset-bottom));background:#0d0a22fc;border-top:1px solid var(--line);z-index:10;gap:0}
+ .topbar nav a{flex:1;font-size:11px;flex-direction:column;justify-content:center;gap:6px}
+ .topbar nav a svg{width:20px;height:20px}
+ .topbar nav a[aria-current]:after{inset:-1px 16% auto}
  .topbar{height:62px}.tools{gap:14px}.streak{font-size:14px;padding-left:14px}
  .hero{min-height:250px;background-position:80% center}
  .hero-content{margin-left:22px;width:310px}
@@ -420,4 +422,20 @@ nav a{isolation:isolate}
 @media(max-width:759px){
  header nav a[aria-current]:before{inset:5px 6px}
  .panel{padding:19px}
+}
+
+/* Mobile tap targets + iOS focus zoom guard (mobile QA pass).
+   Search inputs under 16px make iOS Safari zoom the page on focus. */
+@media(max-width:759px){
+ .search input,.modal-search input,input[type=search],select{font-size:16px}
+ .icon{width:44px;height:44px}
+ .text-link{min-height:40px;padding-block:8px}
+ .logo{min-height:44px}
+ .streak,.profile-link{min-height:44px}
+ .btn{min-height:44px}
+ .bookmark{width:44px;height:44px}
+}
+
+@media(max-width:759px){
+ .back{min-height:44px}
 }

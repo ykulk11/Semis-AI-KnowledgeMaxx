@@ -312,3 +312,11 @@
  .db-terraces .db-terrace:is(:hover,:focus-visible),
  .db-trophies .db-trophy:is(:hover,:focus-visible){transform:none}
 }
+
+/* Mobile QA pass: profile renders the full 130-lesson collection and
+   activity history (~6.9k DOM nodes). Skip off-screen rendering. */
+.db-collection,.db-activity{content-visibility:auto;contain-intrinsic-size:auto 900px}
+
+@media(max-width:759px){
+ .profile .btn,.db-ranks-page .btn,.profile .scene .scene-action .btn{min-height:44px}
+}

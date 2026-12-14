@@ -296,3 +296,14 @@ button.sq-billboard:is(:hover,:focus-visible){transform:translateY(-2px);border-
  .sq-billboard-slot{top:auto;bottom:calc(var(--sq-street) + 12px);right:10px;max-width:62%}
  .sq-sign{padding:10px 13px}.sq-sign-sub{display:none}
 }
+
+/* Mobile transit line: taller stops, readable type, snap + edge fade
+   so it is obvious the line scrolls sideways (mobile QA pass). */
+@media(max-width:759px){
+ :root{--transit-h:44px}
+ .transit-line{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  mask-image:linear-gradient(90deg,#000 94%,transparent)}
+ .transit-stop{scroll-snap-align:start;font-size:11.5px;padding-inline:12px}
+ .transit-stop small{font-size:10px}
+ .transit-stop i{width:13px;height:13px}
+}

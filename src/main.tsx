@@ -31,6 +31,12 @@ document.documentElement.style.setProperty('--city-art','url('+art('city')+')')
 const nav=[['home','City map',Map],['learn','Learn',BookOpen],['practice','Practice',Swords],['labs','Labs',FlaskConical],['intel','Intel',Radio]] as const
 function Header({page,district,search}:{page:string,district?:Track,search:()=>void}){
  const {user,today}=useGame()
+ /* On narrow screens the transit line scrolls sideways; keep the
+    active district stop in view instead of hiding it off-screen. */
+ useEffect(()=>{
+  const stop=document.querySelector('.transit-stop[aria-current]')
+  stop?.scrollIntoView({block:'nearest',inline:'center',behavior:'auto'})
+ },[district])
  return <header><div className="container topbar">
   <a className="logo" aria-label="StackQuest" href="#home"><svg width="34" height="34" viewBox="0 0 36 36" fill="#ffb677"><path d="M18 1 35 10 18 19 1 10Z"/><path d="m1 18 5-2.7L18 22l12-6.7 5 2.7-17 9Z" fill="#ff83b5"/><path d="m1 26 5-2.7L18 30l12-6.7 5 2.7-17 9Z" fill="#ad91ff"/></svg>Stack<span>Quest</span></a>
   <nav>{nav.map(([id,label,Icon])=><a key={id} href={'#'+id} aria-current={id===page?'page':undefined}><Icon size={18}/>{label}</a>)}</nav>

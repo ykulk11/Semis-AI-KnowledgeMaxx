@@ -393,3 +393,13 @@ html.still .intel-wire .intel-ticker-pause{display:none}
  .intel-wire .intel-page,.intel-wire .intel-sign,.intel-wire .intel-mini-board{transition:none}
  .intel-wire .intel-page,.intel-wire .intel-page:nth-child(even){transform:none}
 }
+
+/* Mobile QA pass: tap targets + snap for the district sign rail. */
+@media(max-width:759px){
+ .intel-wire .intel-sign{min-height:56px;scroll-snap-align:start}
+ .intel-wire .intel-signs{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+}
+
+@media(max-width:759px){
+ .intel-wire .intel-ticker-track a{min-height:44px}
+}
