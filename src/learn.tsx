@@ -1,6 +1,7 @@
-import {useState,useEffect} from 'react'
-import type {CSSProperties} from 'react'
-import {TrainFront,X,Zap,Search,BookOpen,CheckCircle2,Lightbulb,ArrowRight, Bookmark, LibraryBig, BookMarked, Link2, FlaskConical} from 'lucide-react'
+import {useState,useEffect,useRef} from 'react'
+import type {CSSProperties,KeyboardEvent} from 'react'
+import {TrainFront,X,Zap,Search,BookOpen,CheckCircle2,Lightbulb,ArrowLeft,ArrowRight, Bookmark, LibraryBig, BookMarked, Link2, FlaskConical} from 'lucide-react'
+import {useLessonReturn,useWorkspace} from './journey'
 import {useGame} from './state'
 import {names,tracks,rankNames,course,lookup,tiers,questionIds,getTrack} from './engine'
 import {colors,art,num,icons} from './assets'
@@ -18,11 +19,26 @@ function matches(l:Lesson,q:string){
 }
 export function SearchBox({close}:{close:()=>void}){
  const [q,setQ]=useState('')
+ const search=useRef<HTMLInputElement>(null)
+ const list=useRef<HTMLDivElement>(null)
  const results=course.filter(l=>matches(l,q)).sort((a,b)=>Number(b.title.toLowerCase().includes(q.toLowerCase()))-Number(a.title.toLowerCase().includes(q.toLowerCase())))
+ function navigate(e:KeyboardEvent){
+  if(e.target===search.current&&e.key==='Enter'&&results.length&&!e.nativeEvent.isComposing){
+   e.preventDefault();go('lesson/'+results[0].id);close();return
+  }
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return
+  const items=list.current?.querySelectorAll<HTMLAnchorElement>('.lesson-row>a:first-child')
+  if(!items?.length)return
+  e.preventDefault()
+  const current=Array.from(items).findIndex(a=>a.parentElement?.contains(e.target as Node))
+  const next=e.key==='ArrowDown'?Math.min(current+1,items.length-1):current<0?items.length-1:current-1
+  if(next<0)search.current?.focus()
+  else items[next].focus()
+ }
  return <Dialog close={close} title="Search lessons">
- <label className="search modal-search"><Search size={20}/><input autoFocus placeholder="Search the stack" value={q} onChange={e=>setQ(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&results.length){go('lesson/'+results[0].id);close()}}}/></label>
- <p className="hint">{q?results.length+' matching lessons':'Try “HBM”, “transistor” or “attention”'}</p>
- <div className="results" onClick={e=>{if((e.target as HTMLElement).closest('a'))close()}}>{results.slice(0,15).map(l=><LessonRow lesson={l} detail={false} key={l.id}/>)}</div>
+ <label className="search modal-search"><Search size={20}/><input ref={search} autoFocus aria-label="Search the stack" placeholder="Search the stack" value={q} onChange={e=>{setQ(e.target.value);list.current?.scrollTo(0,0)}} onKeyDown={navigate}/></label>
+ <p className="hint" role="status">{q?results.length?results.length+' matching lesson'+(results.length===1?'':'s')+' · Use arrow keys to choose':'No matches. Try fewer words.':'Try “HBM”, “transistor” or “attention”'}</p>
+ <div ref={list} className="results search-index" onKeyDown={navigate} onClick={e=>{if((e.target as HTMLElement).closest('a'))close()}}>{results.map(l=><LessonRow lesson={l} detail={false} key={l.id}/>)}</div>
  </Dialog>
 }
 const tone=(track:Track)=>({'--line-color':colors[track]}) as CSSProperties
@@ -36,14 +52,15 @@ function Ticket({lesson:l}:{lesson:Lesson}){
     <span className="meta">{names[l.track]} <span> · Rank {num(l.rank)}</span></span>
     <h3>{l.title}</h3><p>{l.summary}</p>
    </div>
-   <span className="stub">{completed?<><CheckCircle2 size={16}/> Passed</>:user.reading===l.id?<>Resume <ArrowRight size={16}/></>:<><Zap size={14} fill="currentColor"/>50 XP</>}</span>
+   <span className={'stub'+(completed||user.reading===l.id?' in-progress':'')}>{completed?<><CheckCircle2 size={16}/> Passed</>:user.reading===l.id?<>Resume <ArrowRight size={16}/></>:<><Zap size={14} fill="currentColor"/>50 XP</>}</span>
   </a>
   <Save lesson={l}/>
  </article>
 }
 export function Library({args}:{args:string[]}){
  const {user}=useGame()
- const [q,setQ]=useState('')
+ useLessonReturn()
+ const [q,setQ]=useWorkspace('library.query','')
  const [t,r,k]=args
  const rank=tiers[Number(r)-1]?r:'all'
  const kind=k==='terms'||k==='saved'?k:'all'
@@ -106,11 +123,13 @@ export function Library({args}:{args:string[]}){
 export function Reader({lesson:l}:{lesson:Lesson}){
  const {user,set,start}=useGame()
  const done=user.passed.includes(l.id)
- const [intuitive,select]=useState(false)
+ useLessonReturn()
+ const [intuitive,select]=useWorkspace('reader.'+l.id,false)
  useEffect(()=>{if(!done&&user.reading!==l.id)set({...user,reading:l.id})},[l.id])
  const n=notes[l.id],related=n?lookup[n[3]]:null
  const info=n&&intuitive?[['Build your intuition',n[0]],['Why it matters',n[1]],['A common misconception',n[2]]]:l.sections
- const position=getTrack(l.track).indexOf(l)
+ const route=getTrack(l.track),position=route.indexOf(l)
+ const previous=route[position-1],next=route[position+1]
  const resume=user.session?.mode==='lesson'&&user.session.ids[0]===l.id+'~0'&&user.session.reward===undefined
  const lab=l.track==='silicon'?'wafer':l.track==='compute'||l.track==='models'?'memory':'stack'
  const quiz=()=>resume?go('quiz'):start('lesson',questionIds([l]))
@@ -118,18 +137,26 @@ export function Reader({lesson:l}:{lesson:Lesson}){
  <div className="row"><Back to={'learn/'+l.track} label={names[l.track]}/><Save lesson={l}/></div>
  <div className="reader-hero panel" data-track={l.track}>
  <img className="read-art" src={art(l.track)} alt=""/>
- <span className="eyebrow" style={{color:colors[l.track]}}>Lesson {num(position+1)} · Rank {num(l.rank)}</span>
  <h1>{l.title}</h1><p>{l.summary}</p>
+ <p className="meta" style={{color:colors[l.track]}}>Lesson {num(position+1)} · Rank {num(l.rank)}</p>
  </div>
  <div className="route-stops" aria-label="Lessons in this district">
  {getTrack(l.track).map((stop,i)=><a href={'#lesson/'+stop.id} key={stop.id} title={stop.title} aria-label={'Lesson '+(i+1)+', '+stop.title} aria-current={l===stop?'step':undefined} className={user.passed.includes(stop.id)?'finished':''}>
  <span>{user.passed.includes(stop.id)?<CheckCircle2 size={16}/>:num(i+1)}</span>
  </a>)}
  </div>
+ <div className="lesson-legend">
+ {previous&&<a href={'#lesson/'+previous.id}><ArrowLeft size={15}/>{previous.title}</a>}
+ {next&&<a className="following" href={'#lesson/'+next.id}>{next.title}<ArrowRight size={15}/></a>}
+ </div>
  <div className="reader-grid">
  <article className="prose">
- {n&&<div className="tabs"><button className={!intuitive?'selected':''} onClick={()=>select(false)}><BookOpen size={16}/>Lesson</button><button className={intuitive?'selected':''} onClick={()=>select(true)}><Lightbulb size={17}/>In plain English</button></div>}
+ {n&&<div className="tabs"><button aria-pressed={!intuitive} className={!intuitive?'selected':''} onClick={()=>select(false)}><BookOpen size={16}/>Lesson</button><button aria-pressed={intuitive} className={intuitive?'selected':''} onClick={()=>select(true)}><Lightbulb size={17}/>In plain English</button></div>}
  {info.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}
+ {intuitive&&<details className="quiz-notes">
+ <summary>Review the concepts on the quiz</summary>
+ {l.sections.map(([title,body])=><div key={title}><h3>{title}</h3><p>{body}</p></div>)}
+ </details>}
  {n&&<button className="text-link" onClick={()=>{select(!intuitive);document.querySelector('.prose')?.scrollIntoView({block:'start'})}}>{intuitive?'Back to the full lesson':'See the intuition and common pitfalls'} <ArrowRight size={16}/></button>}
  <div className="panel ready"><div><h2>Check your understanding</h2><p>Pass with 2 of 3 correct. {done?'You’ve earned this lesson’s XP.':'Earn 50 XP on your first pass.'}</p></div>
  <button className="btn primary" onClick={quiz}>{resume?'Resume quiz':done?'Retake quiz':'Take quiz'} <ArrowRight size={17}/></button></div>

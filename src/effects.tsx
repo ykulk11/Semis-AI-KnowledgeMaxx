@@ -1,10 +1,11 @@
 import {useEffect,useRef,useState} from 'react'
-import {Sparkles,Volume2,VolumeX,Check} from 'lucide-react'
+import {ScanLine,Sparkles,Volume2,VolumeX,Check} from 'lucide-react'
 import {colors} from './assets'
 import type {Track} from './types'
 import {useGame} from './state'
 import {rankOf,score,xpOf} from './engine'
 import './effects.css'
+import {playCue,connectCues,useSfx} from './sfx'
 
 const mint='#d7a2ff',gold='#ffc25f',ice='#fff4fa'
 const systemMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -14,31 +15,13 @@ function preference(k:string){
 function persist(k:string,v:boolean){
  try{localStorage.setItem('sq-'+k,v?'1':'0')}catch{/* Session preferences still apply. */}
 }
-let audio:AudioContext|undefined
-function tones(notes:number[],level=.03){
- try{
-  audio??=new AudioContext()
-  if(audio.state==='suspended')void audio.resume()
-  const ac=audio
-  notes.forEach((n,i)=>{
-   const osc=ac.createOscillator(),amp=ac.createGain()
-   const t=ac.currentTime+.068*i
-   osc.type='triangle'
-   osc.frequency.value=n
-   amp.gain.setValueAtTime(.0001,t)
-   amp.gain.exponentialRampToValueAtTime(level,t+.009)
-   amp.gain.exponentialRampToValueAtTime(.0001,t+.2)
-   osc.connect(amp).connect(ac.destination)
-   osc.start(t);osc.stop(t+.21)
-  })
- }catch{/* Sound is optional when a webview has no audio support. */}
-}
-
 export function EffectsMenu(){
  const [open,show]=useState(false)
  const [quiet,reduce]=useState(systemMotion.matches)
  const [motion,motionSet]=useState(!preference('still'))
- const [sound,soundSet]=useState(preference('sound'))
+ const [sound,soundSet]=useSfx()
+ const [crt,setCrt]=useState(!preference('clean-display'))
+ useEffect(()=>{document.documentElement.classList.toggle('crt',crt)},[crt])
  const ref=useRef<HTMLDivElement>(null)
  useEffect(()=>{
   const sync=()=>reduce(systemMotion.matches)
@@ -56,20 +39,14 @@ export function EffectsMenu(){
   if(!active)return
   return runPixels()
  },[active])
- useEffect(()=>{
-  if(!sound)return
-  function tap(e:MouseEvent){
-   const target=(e.target as Element).closest('button:not(:disabled),a')
-   if(target&&!target.closest('.effects-menu')&&!target.classList.contains('answer'))tones([520],.017)
-  }
-  document.addEventListener('click',tap,true)
-  return()=>document.removeEventListener('click',tap,true)
- },[sound])
+ useEffect(connectCues,[])
+ useEffect(()=>{if(open)playCue('open')},[open])
  return <div className="effects-menu" ref={ref}>
  <button className={'icon fx-button'+(active?' mint':'')} title="Effects & sound" aria-expanded={open} aria-label="Effects and sound" onClick={()=>show(!open)}><Sparkles size={19}/></button>
  {open&&<div className="panel fx-settings"><h3>Effects & sound</h3>
  <button role="switch" aria-checked={active} disabled={quiet} onClick={()=>{motionSet(!motion);persist('still',motion)}}><Sparkles size={17}/>Pixel motion<span>{active&&<Check size={12}/>}</span></button>
- <button role="switch" aria-checked={sound} onClick={()=>{persist('sound',!sound);soundSet(!sound);if(!sound)tones([523,659,784])}}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>}Arcade sounds<span>{sound&&<Check size={12}/>}</span></button>
+ <button role="switch" aria-checked={sound} onClick={()=>{soundSet(!sound)}}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>}Arcade sounds<span>{sound&&<Check size={12}/>}</span></button>
+ <button role="switch" aria-checked={crt} onClick={()=>{setCrt(!crt);persist('clean-display',crt)}}><ScanLine size={17}/>CRT scanlines<span>{crt&&<Check size={12}/>}</span></button>
  {quiet&&<p className="hint">Reduced motion is on in your device settings.</p>}</div>}
  </div>
 }
@@ -131,7 +108,7 @@ function runPixels(){
  const move=(e:PointerEvent)=>{
   if(e.pointerType==='touch')return
   const target=e.target as Element
-  const card=target.closest<HTMLElement>('.shelf a[data-track],.rank-stop,.arena-tile,.arena-rank,.rail-pass,.scene,.reader-hero,.district,.hud,.daily,.primary,.rank-item,.answer,.stage,.experiment,.mini button,.lesson-row,.cycle button,.effects-menu button')
+  const card=target.closest<HTMLElement>('.shelf a[data-track],.rank-stop,.arena-tile,.arena-rank,.rail-pass,.scene,.reader-hero,.district,.hud,.daily,.primary,.rank-item,.answer,.stage,.experiment,.mini button,.btn,.wire-trigger,.lesson-row,.cycle button,.effects-menu button')
   if(hot!==card){clear();hot=card}
   const x=e.clientX,y=e.clientY
   const color=(card?.dataset.track&&colors[card.dataset.track as Track])||(card?.matches('.daily,.daily-hud')?gold:mint)
@@ -217,15 +194,15 @@ export function QuestFeedback(){
   const last=prev.current
   prev.current=s
   if(!s||!last||s.ids!==last.ids)return
-  const sound=preference('sound')
+
   const fire=(name:string)=>window.dispatchEvent(new CustomEvent('sq-reward',{detail:name}))
   if(s.answers.length>last.answers.length){
-   if(s.answers.at(-1)===1){fire('answer');if(sound)tones([660,880,1108],.048)}
-   else if(sound)tones([392,330],.03)
+   if(s.answers.at(-1)===1){fire('answer');playCue('good')}
+   else playCue('retry')
   }else if(s.index===s.ids.length&&s.index>last.index&&(s.reward||score(s)===s.ids.length)){
    const promoted=rankOf(user)-1>Math.floor((xpOf(user)-(s.reward??0))/600)
    fire(promoted?'promotion':'pass')
-   if(sound)tones(promoted?[523,659,784,1047,1318,1568,2093]:[523,659,784,1047],.055)
+   playCue(promoted?'rank':'xp')
   }
  },[s,user])
  return null

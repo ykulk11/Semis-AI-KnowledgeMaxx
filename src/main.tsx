@@ -1,6 +1,7 @@
 import {useEffect,useState,useCallback,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Map,BookOpen,Swords,FlaskConical,Radio,Search,Flame,Download,Upload,ArrowRight} from 'lucide-react'
+import {NeonDeck} from './deck'
 import {Dashboard,ProfileLink,ProfileActivity,Collection,Ranks,Stats} from './dashboard'
 import {SearchBox,Library,Reader} from './learn'
 import {Practice,Quiz} from './practice'
@@ -8,12 +9,13 @@ import {Labs} from './labs'
 import {Intel} from './intel'
 import {State,key,useGame} from './state'
 import type {Feed} from './state'
-import {recover,dayOf,streak,blank,begin,rankOf,lookup,dailyIds} from './engine'
+import {recover,dayOf,streak,xpOf,blank,begin,rankOf,lookup,dailyIds} from './engine'
 import type {User,Mode} from './engine'
 import {Dialog,Title} from './shared'
 import {go} from './nav'
 import './style.css'
 import './night.css'
+import './terminal.css'
 import {art} from './assets'
 import {EffectsMenu,QuestFeedback} from './effects'
 document.documentElement.style.setProperty('--lesson-art','url('+art('lessons')+')')
@@ -22,11 +24,11 @@ const nav=[['home','City map',Map],['learn','Learn',BookOpen],['practice','Pract
 function Header({page,search}:{page:string,search:()=>void}){
  const {user,today}=useGame()
  return <header><div className="container topbar">
-  <a className="logo" href="#home"><svg width="34" height="34" viewBox="0 0 36 36" fill="#ffb677"><path d="M18 1 35 10 18 19 1 10Z"/><path d="m1 18 5-2.7L18 22l12-6.7 5 2.7-17 9Z" fill="#ff83b5"/><path d="m1 26 5-2.7L18 30l12-6.7 5 2.7-17 9Z" fill="#ad91ff"/></svg>Stack<span>Quest</span></a>
+  <a className="logo" aria-label="StackQuest" href="#home"><svg width="34" height="34" viewBox="0 0 36 36" fill="#ffb677"><path d="M18 1 35 10 18 19 1 10Z"/><path d="m1 18 5-2.7L18 22l12-6.7 5 2.7-17 9Z" fill="#ff83b5"/><path d="m1 26 5-2.7L18 30l12-6.7 5 2.7-17 9Z" fill="#ad91ff"/></svg>Stack<span>Quest</span></a>
   <nav>{nav.map(([id,label,Icon])=><a key={id} href={'#'+id} aria-current={id===page?'page':undefined}><Icon size={18}/>{label}</a>)}</nav>
   <div className="tools">
-  <EffectsMenu/><button className="icon find" aria-label="Search" title="Search (⌘K or Ctrl+K)" onClick={search}><Search size={20}/></button>
-  <a className="streak" title="Daily streak" aria-label={'Streak of '+streak(user,today)+' days'} href="#profile"><Flame size={21} fill="#ff984a" stroke="#ff984a"/>{streak(user,today)}</a>
+  <NeonDeck/><EffectsMenu/><button className="icon find" aria-label="Search" title="Search (⌘K or Ctrl+K)" onClick={search}><Search size={20}/></button>
+  <a className="streak" aria-label={'Streak of '+streak(user,today)+' days'} href="#profile"><Flame size={21} fill="#ff984a" stroke="#ff984a"/>{streak(user,today)}<span className="status-tip"><b>{streak(user,today)}-day streak</b>{user.activity[today]?user.activity[today]+(user.activity[today]===1?' answer':' answers')+' today · Streak safe':'Answer a question today to '+(streak(user,today)?'keep it going.':'start a streak.')}</span></a>
   <ProfileLink/></div>
  </div></header>
 }
@@ -42,12 +44,23 @@ function Profile(){
  <Stats/><Collection/><ProfileActivity/>
  <div className="panel transfer"><h2>Take your progress with you</h2><p>Export a backup before you switch browsers or devices. Import it to continue from there.</p>
  <div className="actions"><button className="btn tint" onClick={download}><Download size={16}/>Export progress</button>
- <label className="btn secondary"><Upload size={16}/>Import progress<input className="hidden-input" type="file" accept=".json" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>4000000)throw Error();importUser(recover(JSON.parse(await file.text())));msg('')}catch{msg('Please choose a valid StackQuest progress file.')}}}/></label></div>
+ <label className="btn secondary"><Upload size={16}/>Import progress<input className="hidden-input" type="file" accept=".json" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>4000000){msg('File over 4 MB. Choose a smaller StackQuest backup.');return}importUser(recover(JSON.parse(await file.text())));msg('')}catch{msg('Please choose a valid StackQuest progress file.')}}}/></label></div>
  {error&&<p role="status">{error}</p>}</div>
- {pending&&<Dialog title="Import progress" close={()=>importUser(undefined)}><h2>Replace current progress?</h2><p>This backup contains {pending.passed.length} completed lessons. It will replace the progress stored in this browser.</p><button className="btn primary" onClick={()=>{set(pending);importUser(undefined);msg('Progress imported.')}}>Import backup</button></Dialog>}
+ {pending&&<Dialog title="Import progress" close={()=>importUser(undefined)}><h2>Replace current progress?</h2><p>Importing will replace the progress in this browser.</p>
+ <div className="save-compare">{[user,pending].map((save,index)=><div key={index}><strong>{index?'Backup':'Current'}</strong><p>{xpOf(save)} XP · {save.passed.length} passed<br/>{save.saved.length} saved · {Object.keys(save.review).length} in review</p></div>)}</div><button className="text-link" onClick={download}><Download size={15}/> Export current progress</button><button className="btn primary" onClick={()=>{set(pending);importUser(undefined);msg('Progress imported.')}}>Import backup</button></Dialog>}
  </div>
 }
-const stored=()=>{try{return recover(JSON.parse(localStorage.getItem(key)||'null'))}catch{return blank()}}
+let damaged=''
+const stored=()=>{let raw=''
+ try{raw=localStorage.getItem(key)||'';return raw?recover(JSON.parse(raw)):blank()}
+ catch{if(raw){damaged=raw;try{localStorage.setItem('sq-unreadable-'+Date.now(),raw)}catch{}}return blank()}
+}
+function rescue(){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([damaged],{type:'application/json'}))
+ link.download='stackquest-recovery.json'
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
 const emptyFeed={updated:'',articles:[]}
 function savedFeed():Feed{
  try {return JSON.parse(document.getElementById('fallback')?.textContent||localStorage.getItem('sq-feed')||'null')??emptyFeed}catch{return emptyFeed}
@@ -79,7 +92,7 @@ function App(){
   window.addEventListener('hashchange',change);window.addEventListener('keydown',keys);window.addEventListener('storage',sync)
   return()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',keys);window.removeEventListener('storage',sync);clearInterval(tick)}
  },[])
- useEffect(()=>{if((page!=='learn'||lastPage.current!=='learn')&&(page!=='home'||lastPage.current!=='home'))window.scrollTo(0,0);lastPage.current=page;document.title=(page==='lesson'?lookup[args[0]]?.title:nav.find(n=>n[0]===page)?.[1])||'StackQuest';if(document.title!=='StackQuest')document.title+=' · StackQuest'},[path])
+ useEffect(()=>{if((page!=='learn'||lastPage.current!=='learn')&&(page!=='home'||lastPage.current!=='home'))window.scrollTo(0,0);lastPage.current=page;document.title=(page==='lesson'?lookup[args[0]]?.title:nav.find(n=>n[0]===(page||'home'))?.[1]??({quiz:'Quiz',profile:'Your progress',ranks:'Rank ladder'} as Record<string,string>)[page])||'StackQuest';if(document.title!=='StackQuest')document.title+=' · StackQuest'},[path])
  function set(u:User){save(u);try{localStorage.setItem(key,JSON.stringify(u))}catch{warning(true)}}
  function start(mode:Mode,ids:string[],force=false){
   if(!force&&user.session&&user.session.reward===undefined&&user.session.answers.length>0){confirm({mode,ids});return}
@@ -92,6 +105,7 @@ function App(){
  return <State.Provider value={{user,set,today,start,daily,feed,feedState,reload}}>
  <Header page={page==='lesson'?'learn':page==='quiz'?'practice':page||'home'} search={()=>showSearch(true)}/>
  <QuestFeedback/><main className="container" key={page||"home"}>
+ {damaged&&<p className="rescue" role="alert">Progress could not be read. <button onClick={rescue}>Download the original</button> or <a href="#profile">import a backup</a>.</p>}
  {storage&&<p role="alert">Storage unavailable. Export progress before leaving.</p>}
  {page==='learn'?<Library args={args}/>:page==='lesson'&&Object.hasOwn(lookup,args[0])?<Reader key={args[0]} lesson={lookup[args[0]]}/>:page==='practice'?<Practice/>:page==='quiz'?<Quiz/>:page==='ranks'?<Ranks/>:page==='intel'?<Intel/>:page==='profile'?<Profile/>:page==='labs'?<Labs tab={args[0]}/>:<Dashboard route={args[0]}/>}
  </main>

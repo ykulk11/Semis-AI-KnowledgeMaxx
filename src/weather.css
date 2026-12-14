@@ -1,0 +1,32 @@
+.city-weather{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;container-type:size}
+.city-weather .neon-sky,.city-weather .weather-rail{background-image:var(--plate);background-size:100% 100%;background-repeat:no-repeat}
+.city-weather .neon-sky,.city-weather .airspace{inset-inline:-10px;top:-7px;margin-bottom:-7px}
+.city-weather .neon-sky{background-color:#100924;filter:none}
+.city-weather .weather-rail,.city-weather .weather-air{position:absolute;inset:0}
+.city-weather .weather-rail{
+ /* Rail and rooftop silhouettes occupy only the lower third of the plate.
+    Blend into the city above the bridge to hide the parallax seam. */
+ mask-image:linear-gradient(180deg,transparent 58%,#000 65%),linear-gradient(90deg,transparent 39%,#000 45%);
+ mask-composite:intersect
+}
+.city-weather .night-shade{inset:0;z-index:auto}
+/* Tint only the chip using its crop of the same plate. Never apply a
+   backdrop filter to the animated layers above the city. */
+.city-weather .night-shade:before{
+ background:var(--plate) no-repeat 12% 66.6667% / 400% 454.5455%;
+ filter:hue-rotate(126deg);backdrop-filter:none
+}
+.city-weather.midnight .night-shade:before{display:none}
+.city-weather.midnight .sun-haze{background:radial-gradient(ellipse,#a1afff3d,transparent 63%)}
+.city-weather canvas{display:block;width:100%;height:100%}
+.motion .city-weather :is(.weather-air,.neon-sky,.weather-rail){will-change:transform}
+@media(prefers-reduced-motion:no-preference){
+ .motion .city-weather .hovercar{top:16%;left:0;animation:weather-flight 20s linear -7s infinite}
+ .motion .city-weather .far-car{top:26%;animation:weather-flight 33s linear -12s infinite reverse;scale:-1 1}
+}
+@keyframes weather-flight{
+ 0%{transform:translate3d(-14cqw,0,0)}
+ 31%{transform:translate3d(27cqw,10px,0)}
+ 68%{transform:translate3d(75cqw,-18px,0)}
+ 100%{transform:translate3d(116cqw,0,0)}
+}

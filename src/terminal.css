@@ -1,0 +1,200 @@
+/* City instruments */
+:root{--glass:#0d0b21e8;--edge:#ac9ceb79;scrollbar-color:#695185 #100c21}
+::selection{color:#0b0821;background:#ffd4e1}
+input{caret-color:#ffadc9}
+header .tools{gap:13px}
+header .effects-menu{margin-right:-6px}
+header .streak{position:relative;font-variant-numeric:tabular-nums}
+header .logo{letter-spacing:-.04em}
+header .logo span{padding-right:1px}
+.status-tip{position:absolute;top:calc(100% + 12px);right:0;z-index:12;background:#0f0b24;color:#e7dfff;font:12px/1.5 Inter;letter-spacing:0;text-transform:none;white-space:nowrap;padding:11px 14px;border:1px solid var(--edge);border-radius:9px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s}
+.status-tip b{display:block;color:#ffb98b}
+:is(.streak,.daily-hud):is(:hover,:focus-visible) .status-tip{visibility:visible;opacity:1}
+.motion .streak svg{transform-origin:50% 90%;animation:flick 1.9s steps(6) infinite}
+@keyframes flick{0%,100%{transform:scale(.96,1) rotate(0)}42%{transform:scale(1.05,.93) rotate(3deg)}58%{transform:scale(.95,1.12) rotate(-5deg);filter:drop-shadow(0 0 5px #ff834b99)}}
+body .hud{border:1px solid var(--edge);background:linear-gradient(105deg,#14102ae8,#09081eef);border-radius:4px 13px;box-shadow:none;backdrop-filter:blur(10px)}
+.hud.rank-hud{border-color:#cda1ff99}
+.hud.daily-hud{border-color:#ffb56792}
+.hud:before,.hud:after,.telemetry:before,.telemetry:after{content:'';position:absolute;width:10px;height:10px;color:var(--mint);pointer-events:none}
+.hud:before,.telemetry:before{left:-1px;top:-1px;border-top:2px solid;border-left:2px solid;border-radius:4px 0 0}
+.hud:after,.telemetry:after{right:-1px;bottom:-1px;border-right:2px solid;border-bottom:2px solid;border-radius:0 0 4px}
+.daily-hud:before,.daily-hud:after{color:var(--amber)}
+.world-clock{gap:5px}
+.world-clock>span{font:10px Inter}
+.level-bar{height:5px}
+.level-bar i{overflow:hidden;position:relative;transform-origin:left}
+.motion .level-bar i{animation:charge .67s cubic-bezier(.16,1,.3,1)}
+.motion .level-bar i:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fffbffdd,transparent 70%);animation:gloss 3.6s infinite}
+@keyframes charge{from{transform:scaleX(0)}}
+@keyframes gloss{0%{transform:translateX(-100%)}50%,100%{transform:translateX(100%)}}
+body .panorama{overflow:hidden}
+.parallax-pins{position:absolute;inset:0;transform:translate3d(var(--dx,0),var(--dy,0),0)}
+.power-grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s}
+.power-grid.powered{opacity:.96}
+.power-grid path{stroke:var(--light);fill:none;vector-effect:non-scaling-stroke;stroke-width:1.5;stroke-dasharray:5 4}
+.power-grid path.packet{stroke:#fffbde;stroke-linecap:round;stroke-width:3;stroke-dasharray:4 46;filter:drop-shadow(0 0 5px var(--light))}
+.motion .powered .packet{animation:packet-hop 1.9s linear infinite}
+@keyframes packet-hop{to{stroke-dashoffset:-100}}
+.crt .panorama:before{content:'';pointer-events:none;position:absolute;inset:-4px 0;z-index:1;background:repeating-linear-gradient(0deg,transparent 0 3px,#040120 3px 4px);opacity:.145}
+.motion.crt .panorama:before{animation:scan-down .78s steps(4) infinite}
+@keyframes scan-down{to{transform:translate3d(0,4px,0)}}
+.city .district:not(:hover,:focus-visible){filter:none}
+.motion .district:not(.pointed,:hover,:focus-visible) .beacon{animation:bob 4.2s ease-in-out infinite;animation-delay:-.6s}
+.motion .district:nth-child(2n) .beacon{animation-delay:-2.4s}
+.motion .district:nth-child(3n) .beacon{animation-delay:-1.4s}
+@keyframes bob{0%,100%{transform:translateY(-3px) rotate(45deg)}50%{transform:translateY(2px) rotate(45deg)}}
+.district.selected .beacon:after{content:"";position:absolute;width:68px;height:68px;opacity:calc(.12 + var(--bass,0)*.78);background:radial-gradient(closest-side,var(--light),transparent);transform:scale(calc(.75 + var(--bass,0)*1.3));pointer-events:none;transition:transform .077s,opacity .077s}
+.district.selected .beacon i{transform:scale(calc(1 + var(--bass,0)*.8));background:#fff}
+.district.selected .ticks i.lit{background:#351035}
+.district.selected .sign{background:linear-gradient(106deg,#ffb779,var(--light),#ef9de8)}
+.district.selected .sign:before{background:linear-gradient(110deg,#fffc 0%,#fff1 28%,transparent)}
+.district:not(.selected) .sign:before{background:linear-gradient(100deg,#0e0b1ff5,#0d0a20f2)}
+.telemetry{position:absolute;pointer-events:none;width:244px;z-index:5;isolation:isolate;padding:14px 16px;background:linear-gradient(104deg,color-mix(in srgb,var(--light) 10%,#0c0922f7),#0c0b20ed 75%);backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--light) 67%,#191532);border-radius:4px 13px}
+.telemetry:before,.telemetry:after{color:var(--light)}
+.telemetry>div,.telemetry small,.telemetry strong{display:flex;align-items:center;gap:7px}
+.telemetry>div{font:11px Plex;letter-spacing:.05em;text-transform:uppercase;color:var(--light);justify-content:flex-start}
+.telemetry>div b{margin-left:auto}
+.telemetry strong{margin-block:9px 8px;font:700 21px/1.1 Space;letter-spacing:-.03em}
+.telemetry .tele-meter,.telemetry .tele-meter span{display:block;height:4px;background:#45385d}
+.telemetry .tele-meter span{background:var(--light)}
+.telemetry p{font-size:12px;line-height:1.45;color:#eee6ff;margin-top:5px}
+.telemetry small{color:var(--light);font-size:12px;font-weight:650;margin-top:10px}
+.motion .telemetry{animation:signal-up .17s cubic-bezier(.19,1,.22,1)}
+@keyframes signal-up{from{opacity:.25;clip-path:inset(0 0 89%);transform:translate3d(0,4px,0)}to{opacity:1;clip-path:inset(0);transform:none}}
+.city .mini.radar{display:block;width:163px;height:82px;bottom:14px;left:3%;transform:none;border:1px solid #b4c0ff87;background:linear-gradient(90deg,#9382e51a 1px,transparent 1px) 0/16px 100%,linear-gradient(#9382e51a 1px,transparent 1px) 0/100% 16px,#09091dda;touch-action:none;cursor:crosshair;z-index:2}
+.mini.radar svg{stroke:#938ac1;stroke-width:1;stroke-dasharray:3 2;pointer-events:none}
+.mini.radar button{width:34px;height:28px}
+.city .mini.radar:after{content:"RADAR";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);color:#cac0e8;font:9px/1 Plex;letter-spacing:.17em;pointer-events:none}
+@media(max-height:730px){.city .mini.radar:after{display:none}}
+.mini.radar button i{width:8px;height:8px}
+.mini.radar button:is(:hover,:focus-visible) i{transform:rotate(45deg) scale(1.35)}
+.camera-box{position:absolute;inset:0;transform-origin:top left;outline:1px solid #e8d9ff;outline-offset:-2px;background:#dcd9ff12;pointer-events:none}
+.city .map-zoom{background:#090821df;border:1px solid #d8cdff77}
+.city .map-zoom button,.cycle button{width:39px;height:40px}
+.sky-toggle{position:absolute;bottom:15px;right:3%;border-radius:6px;border:1px solid #bbabdd9e;background:#100c21ec;color:#ffe0ee;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;height:40px;font-size:13px;font-weight:600;z-index:2}
+.sky-toggle:hover{background:#33204c;color:white}
+.sky-toggle svg{color:#fcb77e}
+.city .city-resume,.city .city-scroll.zoomed ~ .city-resume{bottom:15px;right:calc(3% + 135px);height:40px;z-index:2}
+@media(min-width:760px){.city .runner{max-height:calc(var(--dock) + 6px)}}
+.city .mission{background:linear-gradient(112deg,color-mix(in srgb,var(--accent) 15%,#0d0c23),#110d27 30%,#09081a 72%,#181326);border-top:1px solid #79658a}
+.city .mission:after{position:absolute;content:"";height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);width:40%;left:4%;top:-1px;pointer-events:none}
+.city .btn.primary{border:1px solid #ffd5f5bf;background:linear-gradient(115deg,#ffbd85 0%,var(--accent) 42%,#ff9cdb)}
+.city .btn.secondary{background:#221d3cd9;border-color:#897ba5}
+.motion .btn,.motion .hud,.motion .cycle button,.motion .sky-toggle{transition:scale .21s cubic-bezier(.17,.88,.23,1.18),transform .16s,background-color .17s,border-color .17s;position:relative;isolation:isolate}
+.motion .sky-toggle{position:absolute}
+.motion .btn:not(.primary){overflow:hidden}
+.motion .btn:not(.primary):after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(130px circle at var(--mx,50%) var(--my,50%),#e29cff38,transparent);transition:opacity .22s}
+.motion .btn.pointed:after{opacity:1}
+.motion :is(.btn,.hud,.cycle button,.sky-toggle,.arena-tile,.rank-stop,.deck-toggle):active:not(:disabled){scale:.97;transition:scale .065s}
+.motion .brief{animation:mission-in .21s cubic-bezier(.16,1,.3,1)}
+@keyframes mission-in{from{opacity:.45;transform:translate3d(-12px,0,0)}}
+.motion body main.container,.motion body main.container:has(.city){animation:screen-in .195s cubic-bezier(.16,1,.3,1)}
+@keyframes screen-in{0%{opacity:.61;clip-path:inset(0 5% 0 0);transform:translate3d(-8px,0,0)}100%{opacity:1;clip-path:inset(0);transform:none}}
+/* News wire and keyboard-accessible terminal sheet */
+.city .wire.feed-wire{padding-inline:3%;gap:10px}
+.city .wire .ticker-pause{flex-shrink:0;width:32px;height:var(--ticker)}
+.city .wire .wire-trigger{width:100%;min-width:0;display:flex;align-items:center;gap:16px;height:var(--ticker);white-space:nowrap;overflow:hidden}
+.city .wire .wire-trigger:hover{background:none;color:#fff}
+.ticker-window{display:block;text-align:left;flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 97%,transparent)}
+.news-tape,.tape,.tape>span{display:flex;width:max-content;gap:0;align-items:center}
+.motion .news-tape{animation:transmit linear infinite;will-change:transform}
+@keyframes transmit{to{transform:translate3d(-50%,0,0)}}
+.tape>span{padding-left:22px;color:#e0dcf5;font-size:13px}
+.tape b{color:#c3aadf;font:12px Plex;padding:0 13px 0 0}
+.tape>span:after{content:'';width:4px;height:4px;transform:rotate(45deg);background:#f894c9;margin-left:24px}
+.motion .wire:is(:hover,:has(.wire-trigger:focus-visible),.stopped) .news-tape{animation-play-state:paused}
+.still .ticker-pause{display:none}
+.city .intel-drawer{margin:auto auto 0;width:min(850px,100%);max-height:min(630px,78dvh);border:1px solid #785995;border-radius:14px 14px 0 0;background:#100c21;color:white}
+.intel-drawer section{padding:0 24px 22px}
+.intel-drawer .row{position:sticky;top:0;background:#100c21;padding:16px 0;z-index:1}
+.intel-drawer .row>a,.dispatch,.dispatch span{display:flex;align-items:center}
+.intel-drawer .row>a{gap:6px;margin-left:auto;color:#d1baff;font-size:14px}
+.intel-drawer h2 svg{color:#ff94c6}
+.city .intel-drawer .row button{height:40px;width:40px}
+.dispatch{gap:20px;border-top:1px solid var(--line);padding:17px 4px;line-height:1.4}
+.dispatch:hover,.dispatch:focus-visible{color:#ffc0e0}
+.dispatch span{flex-direction:column;align-items:flex-start;gap:4px;color:#ffd2e4;font:12px Plex;min-width:135px}
+.dispatch time{color:#bcb0d5}
+.dispatch strong{font-weight:570;font-size:15px}
+.dispatch svg{margin-left:auto}
+.motion .intel-drawer[open]{animation:sheet .21s cubic-bezier(.16,1,.3,1)}
+@keyframes sheet{from{transform:translate3d(0,35%,0);opacity:.2}}
+.save-compare{display:grid;grid-template-columns:1fr 1fr;margin:18px 0}
+.save-compare+.text-link{margin:12px 0 20px}
+.rescue{padding:10px 5%;background:#38233d}
+.rescue :is(a,button){text-decoration:underline;color:#fff}
+@media(min-width:1051px) and (max-width:1240px){
+ header .tools{gap:6px}header .tools .streak{padding-left:10px}
+ header nav{gap:16px}header nav a{font-size:13px}
+}
+@media(max-width:1050px){
+ header .tools{gap:7px}header .streak{padding-left:9px}header .profile-link{gap:2px}
+ header nav{gap:13px}
+ .city .mini.radar{width:145px;height:69px;left:12px;bottom:9px}
+ .city .sky-toggle{bottom:10px;right:12px}
+ .city .city-resume{right:144px}
+}
+@media(min-width:760px) and (max-width:956px){
+ header .logo{font-size:18px;gap:6px}
+ header .logo svg{width:24px}header nav a{font-size:13px;gap:5px}
+ header .tools{gap:3px}header .profile-link svg{display:none}
+ .world-clock>span{display:none}
+}
+@media(max-width:759px){
+ header .tools{gap:2px}
+ header .effects-menu{margin-right:0}
+ header .topbar{gap:3px}
+ header .tools .icon{height:40px;width:40px}
+ header .tools .profile-link{gap:0;width:36px;height:42px;justify-content:center}
+ header .profile-link svg{display:none}
+ header .streak{height:42px;gap:3px;padding-inline:5px;border:0;font-size:13px}
+ header .streak svg{width:17px}
+ header .logo{font-size:19px;gap:7px}
+ header .logo svg{width:26px}
+ header .logo span{margin-left:-7px}
+ .world-clock>span{display:none}
+ .city .mini.radar{width:140px;height:64px;left:12px;bottom:9px}
+ .mini.radar button{width:32px;height:24px}
+ .city .sky-toggle{height:42px;width:42px;bottom:13px;right:11px;padding:0}
+ .sky-toggle span{display:none}
+ .city .city-resume,.city .city-scroll.zoomed ~ .city-resume{bottom:13px;height:42px;right:59px;padding-inline:7px;gap:4px}
+ .hud.daily-hud .hud-text small{letter-spacing:0}
+ .hud.daily-hud .hud-text small svg{display:none}
+ .telemetry{width:212px;padding:10px 12px}
+ .telemetry strong{font-size:18px;margin-block:6px}
+ .telemetry small,.telemetry p{font-size:11px}
+ .telemetry small{margin-top:6px}
+ .city .wire.feed-wire{padding-inline:13px}
+ .city .wire .wire-trigger{gap:8px}
+ .cycle button{width:37px;height:39px}
+ .city .mission .brief{padding-right:82px}
+ .tape>span{font-size:12px}
+ .tape b{font-size:11px}
+ .intel-drawer section{padding:0 16px 14px}
+ .intel-drawer .row{gap:4px}
+ .intel-drawer .row>a{font-size:12px}
+ .intel-drawer h2{font-size:19px}
+ .dispatch{display:grid;grid-template-columns:1fr auto;padding:13px 4px;gap:5px}
+ .dispatch span{grid-column:1/-1;flex-direction:row;gap:10px}
+ .dispatch strong{font-size:14px}
+}
+@media(max-width:385px){
+ header .logo{font-size:0;gap:0}
+ header .logo svg{width:33px}header .logo span{margin:0}
+ header .tools{gap:6px}
+ .city .mission .brief{padding-right:71px}
+ .cycle button{width:33px}
+ .city .mini.radar{width:127px;left:7px}
+ .city .city-resume{font-size:9px}
+ .world-clock{font-size:8px}
+}
+@media(max-height:730px){
+ .city .mini.radar{height:53px;width:135px;bottom:6px}
+ .mini.radar button{width:31px;height:25px}
+ .city .sky-toggle{bottom:9px}
+ .city .city-resume{bottom:9px}
+}
+@media(max-height:630px) and (max-width:759px){
+ .city .mini.radar{height:46px;bottom:2px}
+ .mini.radar button{height:21px}
+}

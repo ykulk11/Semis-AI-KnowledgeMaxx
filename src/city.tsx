@@ -1,6 +1,6 @@
-import {useEffect,useRef,useState} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {CSSProperties,KeyboardEvent} from 'react'
-import {ArrowRight,Check,ChevronLeft,ChevronRight,ChevronsUp,Clock3,Crosshair,List,Minus,Plus,Radio,Swords,Zap} from 'lucide-react'
+import {ArrowRight,Check,ChevronLeft,ChevronRight,ChevronsUp,Clock3,Crosshair,List,Minus,Plus,Moon,Sun,Swords,Zap} from 'lucide-react'
 import {useGame} from './state'
 import {art,icons,num} from './assets'
 import {names,dayOf,shift,nextLesson,rankNames,rankOf,getTrack,tracks,xpOf,dueIds} from './engine'
@@ -8,14 +8,8 @@ import type {Track} from './types'
 import {go} from './nav'
 import './city.css'
 
-const districts:Record<Track,{x:number,y:number,name:string,light:string}>={
- silicon:{x:21.4,y:60,name:'Foundry Bay',light:'#ff998c'},
- models:{x:43,y:30,name:'The Cortex',light:'#d8a6ff'},
- compute:{x:18.8,y:21.4,name:'Logic Spire',light:'#6ecaff'},
- infra:{x:56.6,y:59.2,name:'Server Port',light:'#ffb95e'},
- systems:{x:86.2,y:56.2,name:'Bot Bazaar',light:'#ff80da'},
- business:{x:81,y:21.3,name:'Exchange Tower',light:'#ffe078'}
-}
+import {Weather} from './weather'
+import {Grid,Radar,Ticker,Telemetry,districts} from './terminal'
 const cycle=tracks
 const neighbors:Record<Track,Track[]> = {
  compute:['business','models','silicon'], models:['compute','business','infra'],business:['models','compute','systems'],
@@ -26,7 +20,23 @@ function DayClock(){
  const [now,set]=useState(new Date())
  useEffect(()=>{const timer=setInterval(()=>set(new Date()),1000);return()=>clearInterval(timer)},[])
  const s=Math.ceil((new Date(shift(dayOf(now))+'T00:00:00').getTime()-now.getTime())/1000)
- return <span className="world-clock"><Clock3 size={13}/>{num(Math.floor(s/3600))}:{num(Math.floor(s/60)%60)}:{num(s%60)}</span>
+ return <span className="world-clock"><Clock3 size={13}/><span>Resets in </span>{num(Math.floor(s/3600))}:{num(Math.floor(s/60)%60)}:{num(s%60)}</span>
+}
+function MeterNumber({value}:{value:number}){
+ const el=useRef<HTMLSpanElement>(null)
+ useEffect(()=>{
+  const n=el.current!,start=performance.now()
+  let frame=0
+  if(!value||!document.documentElement.classList.contains('motion'))return
+  function tick(now:number){
+   const t=Math.min(1,(now-start)/520)
+   n.textContent=String(Math.round(value*(1-(1-t)**3)))
+   if(t<1)frame=requestAnimationFrame(tick)
+  }
+  frame=requestAnimationFrame(tick)
+  return()=>cancelAnimationFrame(frame)
+ },[value])
+ return <span ref={el}>{value}</span>
 }
 function Overlays(){
  const {user,today,daily}=useGame()
@@ -35,53 +45,21 @@ function Overlays(){
  return <div className="overlays">
  <a className="hud rank-hud" href="#ranks" title="Rank ladder" aria-label="View rank ladder">
  <img alt="" src={art('rank'+rank)}/>
- <span className="hud-text"><small>Rank {num(rank)} <ChevronsUp size={13}/><b>{xp}{rank<5?' / '+(rank*600):''} XP</b></small>
+ <span className="hud-text"><small>Rank {num(rank)} <ChevronsUp size={13}/><b><MeterNumber value={xp}/>{rank<5?' / '+(rank*600):''} XP</b></small>
  <strong>{rankNames[rank-1]}</strong><span className="level-bar"><i style={{width:(rank===5?100:xp%600/6)+'%'}}/></span></span></a>
  <button className="hud daily-hud" aria-label={score===undefined?playing?'Resume challenge':'Start challenge':playing?'See results':'More practice'} onClick={score===undefined?daily:()=>go(playing?'quiz':'practice')}>
  <img alt="" src={art('crate')}/>
- <span className="hud-text"><small><span><Zap size={13} fill="currentColor"/>{score===undefined?'50 XP':'+'+score*10+' XP'}</span><DayClock/></small><strong>{score===undefined?(playing?'Resume daily':'Daily challenge'):score+' / 5 today'} <ChevronRight size={16}/></strong></span></button>
+ <span className="hud-text"><small><span><Zap size={13} fill="currentColor"/>{score===undefined?'Up to 50 XP':'+'+score*10+' XP'}</span><DayClock/></small><strong>{score===undefined?(playing?'Resume daily':'Daily challenge'):score+' / 5 today'} <ChevronRight size={16}/></strong></span><span className="status-tip"><b>Resets at local midnight</b>5 questions · 10 XP per correct answer</span></button>
  </div>
 }
-function Ticker(){
- const {feed}=useGame()
- const [idx,set]=useState(0)
- const n=Math.min(12,feed.articles.length)
- const story=feed.articles[idx%n]
- useEffect(()=>{
-  if(!n)return
-  const timer=setInterval(()=>{if(!document.hidden&&document.documentElement.classList.contains('motion')&&!document.querySelector('.wire:hover,.wire:focus-within'))set(i=>(i+1)%n)},9000)
-  return()=>clearInterval(timer)
- },[n])
- return <div className="wire"><a href="#intel" className="wire-label"><Radio size={17}/>Intel feed</a>
- {story?<a className="headline" key={story.url} href={story.url} target="_blank" rel="noreferrer"><span>{story.source}</span> {story.title}</a>:<a href="#intel" className="headline">Explore the latest industry reporting</a>}
- <div><button aria-label="Previous headline" onClick={()=>set((idx+n-1)%n)} disabled={n<2}><ChevronLeft size={16}/></button><button aria-label="Next headline" disabled={n<2} onClick={()=>set((idx+1)%n)}><ChevronRight size={16}/></button></div></div>
-}
-function Sky(){
- return <>
- <div className="neon-sky" style={{backgroundImage:'url('+art('city')+')'}}/>
- <div className="night-shade"/>
- <div className="airspace" aria-hidden="true">
- <i className="sun-haze"/>
- {Array.from({length:35},(_,i)=><b key={i} style={{left:(i*31.4+3)%100+'%',top:(i*53.7+2)%81+'%',animationDelay:-i*.53+'s',animationDuration:3+i%4+'s'}}/>)}
- <img className="hovercar" src={art('cruiser')} alt=""/><img className="hovercar far-car" src={art('cruiser')} alt=""/>
- <svg viewBox="0 0 1672 941" preserveAspectRatio="none">
- {['M610 532 Q662 470 853 464 T1103 419 Q1110 394 1042 392','M764 607 Q867 679 1425 766','M756 925 Q903 786 881 701 T812 629','M233 414 L229 290 L229 258','M389 565 L315 585 L269 604 L269 676'].map((d,i)=><path key={d} d={d} pathLength={100} style={{animationDelay:-(i*2.3)+'s',animationDuration:4+i%3+'s',stroke:i%2?'#ffe9fc':'#a4ffff'}}/>)}
- </svg>
- </div>
- </>
-}
-function MiniMap({district,onPick}:{district:Track,onPick:(t:Track)=>void}){
- return <div className="mini" aria-label="Jump to a district">
- <svg viewBox="0 0 132 58" preserveAspectRatio="none" aria-hidden="true">
- <path d="M20 16H63L109 16 112 41 72 41 20 41Z M63 16 72 41M20 41 63 16M72 41 109 16"/>
- </svg>
- {tracks.map(t=><button key={t} style={{left:(districts[t].x-2)+'%',top:districts[t].y*1.3+'%','--light':districts[t].light} as CSSProperties} onClick={()=>onPick(t)} aria-label={'Go to '+names[t]} aria-pressed={district===t}><i/></button>)}
- </div>
-}
-function Site({t,active,onPick}:{t:Track,active:boolean,onPick:(t:Track)=>void}){
+function Site({t,active,onPick,peek,dismiss}:{t:Track,active:boolean,onPick:(t:Track)=>void,peek:(el:HTMLElement,t:Track,tap:boolean)=>void,dismiss:()=>void}){
  const {user}=useGame()
  const Icon=icons[t],ls=getTrack(t),n=ls.filter(l=>user.passed.includes(l.id)).length
- return <button className={'district d-'+t+(active?' selected':'')} style={position(t)} onClick={()=>onPick(t)} data-track={t} aria-pressed={active} aria-label={names[t]+' · '+n+' of 10 lessons passed'}>
+ return <button className={'district d-'+t+(active?' selected':'')} style={position(t)} onClick={e=>{onPick(t);peek(e.currentTarget,t,true)}}
+ onPointerEnter={e=>{if(e.pointerType!=='touch')peek(e.currentTarget,t,false)}}
+ onPointerLeave={e=>{if(e.pointerType!=='touch')dismiss()}}
+ onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))peek(e.currentTarget,t,false)}} onBlur={dismiss}
+ data-track={t} aria-pressed={active} aria-label={names[t]+' · '+n+' of 10 lessons passed'}>
  <span className="beacon"><i/></span>
  <span className="stem"/>
  <span className="sign"><span className="sigil"><Icon size={19}/></span><span className="sign-name">{names[t]}<span className="ticks">{ls.map((l)=><i key={l.id} className={user.passed.includes(l.id)?'lit':''}/>)}</span></span>{n===10?<Check size={16}/>:<span className="sign-count">{n}<small>/10</small></span>}</span>
@@ -90,24 +68,61 @@ function Site({t,active,onPick}:{t:Track,active:boolean,onPick:(t:Track)=>void})
 export function City({route}:{route?:string}){
  const {today,user}=useGame()
  const [zoom,setZoom]=useState(1)
+ const [night,setNight]=useState(()=>{try{return localStorage.getItem('sq-sky')!=='sunset'}catch{return true}})
+ const [preview,show]=useState<{track:Track,anchor:HTMLElement}>()
+ const latest=useRef(0),instant=useRef(false)
+ const dismiss=useCallback(()=>{clearTimeout(latest.current);show(undefined)},[])
+ useEffect(()=>()=>clearTimeout(latest.current),[])
+ function peek(anchor:HTMLElement,track:Track,tap:boolean){
+  clearTimeout(latest.current)
+  show({anchor,track})
+  if(tap)latest.current=window.setTimeout(dismiss,3200)
+ }
+ function jump(id:Track){
+  dismiss()
+  instant.current=true
+  if(id!==t)go('home/'+id)
+  else{focusDistrict(false);instant.current=false}
+ }
+ function sky(){
+  try{localStorage.setItem('sq-sky',night?'sunset':'midnight')}catch{}
+  setNight(!night)
+ }
  const viewport=useRef<HTMLDivElement>(null)
  const world=useRef<HTMLDivElement>(null)
  const axis=useRef({left:0,top:0,x:0,y:0,moving:false})
  const recommended=nextLesson(user)
  const t=tracks.includes(route as Track)?route as Track:recommended?.track??'silicon'
- const spot=districts[t],ls=getTrack(t)
+ const [mission,setMission]=useState(t)
+ const spot=districts[mission],ls=getTrack(mission)
+ function flyTo(track:Track){
+  const camera=world.current!,view=viewport.current!
+  if(!document.documentElement.classList.contains('motion'))return
+  const {x,y}=districts[track]
+  const dx=camera.clientWidth>=view.clientWidth*1.1?0:(50-x)*.00095*view.clientWidth
+  const dy=(45-y)*.00092*view.clientHeight
+  camera.animate([{transform:'scale(1)'},{transform:'translate3d('+dx+'px,'+dy+'px,0) scale(1.074)',offset:.54},{transform:'scale(1)'}],{duration:400,easing:'cubic-bezier(.26,.54,.26,1)'})
+ }
+ useLayoutEffect(()=>{
+  if(!instant.current&&document.documentElement.classList.contains('motion')&&mission!==t){
+   flyTo(t)
+   const timer=window.setTimeout(()=>setMission(t),145)
+   return()=>clearTimeout(timer)
+  }
+  setMission(t)
+ },[t])
  const l=ls.find(l=>l.id===user.reading&&!user.passed.includes(l.id))??ls.find(l=>!user.passed.includes(l.id))
  const due=dueIds(user,today).length
  const s=user.session
  const resume=s&&s.reward===undefined&&(s.mode!=='daily'||s.day===today)
  const current=s?.mode==='lesson'&&s.ids[0]===l?.id+'~0'&&resume
- const next=current?'quiz':l?'lesson/'+l.id:'learn/'+t
+ const next=current?'quiz':l?'lesson/'+l.id:'learn/'+mission
  function focusDistrict(smooth=true){
   const w=world.current,v=viewport.current
   if(!w||!v)return
   const bounds=w.getBoundingClientRect()
-  const x=spot.x/100*w.clientWidth-v.clientWidth*.5
-  const y=spot.y/100*bounds.height-v.clientHeight*.43
+  const x=districts[t].x/100*w.clientWidth-v.clientWidth*.5
+  const y=districts[t].y/100*bounds.height-v.clientHeight*.43
   v.scrollTo({left:x,top:y,behavior:smooth&&document.documentElement.classList.contains('motion')?'smooth':'instant'})
  }
  useEffect(()=>{
@@ -121,8 +136,7 @@ export function City({route}:{route?:string}){
  },[])
  function choose(id:Track){
   if(id!==t)go('home/'+id)
-  else if(zoom===1&&world.current!.clientWidth<=viewport.current!.clientWidth+1)setZoom(1.45)
-  else focusDistrict()
+  else{flyTo(id);focusDistrict()}
  }
  function travel(dir:number){choose(cycle[(cycle.indexOf(t)+dir+6)%6])}
  function keys(e:KeyboardEvent){
@@ -136,13 +150,13 @@ export function City({route}:{route?:string}){
  }
  useEffect(()=>{
   const f=()=>focusDistrict(false)
-  const r=requestAnimationFrame(()=>focusDistrict(Boolean(route)))
+  const r=requestAnimationFrame(()=>{focusDistrict(!instant.current&&Boolean(route));instant.current=false})
   window.addEventListener('resize',f)
   return()=>{cancelAnimationFrame(r);window.removeEventListener('resize',f)}
  },[t,zoom])
- return <div className="city" style={{'--accent':spot.light,'--zoom':zoom} as CSSProperties}>
+ return <div className={'city'+(night?' moonlit':'')} style={{'--accent':spot.light,'--zoom':zoom} as CSSProperties}>
  <h1 className="sr-only">StackQuest · Explore the six learning districts of Neon City</h1>
- <div className="panorama">
+ <div className="panorama" onPointerDown={e=>{if(!(e.target as Element).closest('.district'))dismiss()}}>
  <div ref={viewport} className={'city-scroll'+(zoom>1?' zoomed':'')} onKeyDown={keys}
  onPointerDown={e=>{
   if((e.target as Element).closest('button')||e.pointerType==='touch'||e.button!==0)return
@@ -157,13 +171,17 @@ export function City({route}:{route?:string}){
  }}
  onLostPointerCapture={()=>{axis.current.moving=false}}>
  <div className="world" ref={world}>
- <Sky/>
+ <Weather night={night}/>
+ <div className="parallax-pins"><Grid from={t} preview={preview?.track}/>
  <div className="guide-drone" style={position(t)}><img src={art('scout')} alt=""/></div>
- {tracks.map(track=><Site t={track} key={track} active={track===t} onPick={choose}/>)}
+ {tracks.map(track=><Site t={track} key={track} active={track===t} onPick={choose} peek={peek} dismiss={dismiss}/>)}
+ </div>
  </div>
  </div>
  <Overlays/>
- <MiniMap district={t} onPick={choose}/>
+ <Radar active={t} viewport={viewport} world={world} jump={jump}/>
+ {preview&&<Telemetry {...preview} viewport={viewport} close={dismiss}/>}
+ <button className="sky-toggle" aria-label={night?'Switch to sunset':'Switch to midnight rain'} title={night?'Switch to sunset':'Switch to midnight rain'} onClick={sky}>{night?<Sun size={18}/>:<Moon size={18}/>}<span>{night?'Sunset':'Midnight'}</span></button>
  <div className="map-zoom">
  <button aria-label="Zoom in" disabled={zoom>=1.9} onClick={()=>setZoom(+(zoom+.45).toFixed(2))}><Plus size={18}/></button>
  <button aria-label="Center district" onClick={()=>{setZoom(1);focusDistrict()}}><Crosshair size={17}/></button>
@@ -175,13 +193,13 @@ export function City({route}:{route?:string}){
  <div className="mission-controls">
  <div className="mission-inner">
  <div className="cycle"><button title="Previous district" aria-label="Previous district" onClick={()=>travel(-1)}><ChevronLeft/></button><button title="Next district" aria-label="Next district" onClick={()=>travel(1)}><ChevronRight/></button></div>
- <div className="brief" key={t} aria-live="polite">
- <span className="district-name">District {num(tracks.indexOf(t)+1)} <i/> {spot.name}</span>
+ <div className="brief" key={mission} aria-live="polite">
+ <span className="district-name">District {num(tracks.indexOf(mission)+1)} <i/> {spot.name}</span>
  <h2>{l?l.title:'District complete'}</h2>
- <p>{l?l.summary:'You passed every lesson in '+names[t]+'. Revisit them any time.'}</p>
+ <p>{l?l.summary:'You passed every lesson in '+names[mission]+'. Revisit them any time.'}</p>
  </div>
  <div className="objectives">
- <a className="btn secondary" href={'#learn/'+t}><List size={17}/>All lessons</a>
+ <a className="btn secondary" href={'#learn/'+mission}><List size={17}/>All lessons</a>
  <a className="btn primary" href={'#'+next}>{current?'Resume quiz':l?user.reading===l.id||user.passed.length?'Continue learning':'Start learning':'Revisit track'}<ArrowRight size={18}/></a>
  </div>
  </div></div>

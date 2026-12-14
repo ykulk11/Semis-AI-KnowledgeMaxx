@@ -1,3 +1,4 @@
+import {playCue} from './sfx'
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { X, ArrowLeft, ChevronRight, Bookmark,Check,ArrowUpRight } from 'lucide-react'
@@ -8,12 +9,12 @@ import type {Lesson,Pair} from './types'
 
 export function Dialog({close,children,title}:{close:()=>void,children:ReactNode,title:string}){
  const ref=useRef<HTMLDialogElement>(null)
- useEffect(()=>{const dialog=ref.current!; dialog.showModal();return ()=>dialog.close()},[])
+ useEffect(()=>{const dialog=ref.current!; dialog.showModal();dialog.querySelector<HTMLInputElement>('input[type=search],input[placeholder]')?.focus();playCue('open');return ()=>dialog.close()},[])
  return <dialog aria-label={title} ref={ref} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}>
    <div className="dialog-body"><button aria-label="Close" className="icon close" onClick={close}><X size={20}/></button>{children}</div>
  </dialog>
 }
-export function Back({to='home',label='Dashboard'}:{to?:string,label?:string}){return <a className="back" href={'#'+to}><ArrowLeft size={16}/>{label}</a>}
+export function Back({to='home',label='City map'}:{to?:string,label?:string}){return <a className="back" href={'#'+to}><ArrowLeft size={16}/>{label}</a>}
 export function Bar({percent,color='var(--mint)'}:{percent:number,color?:string}){
  return <span className="bar"><span style={{width:percent+'%',backgroundColor:color}}/></span>
 }

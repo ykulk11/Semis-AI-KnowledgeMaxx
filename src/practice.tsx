@@ -1,7 +1,7 @@
 import {useState,type CSSProperties} from 'react'
 import {ArrowRight, Check, Swords, History, X, CheckCircle2, Lightbulb, RotateCcw,BookOpen,Layers3,Shuffle} from 'lucide-react'
 import {useGame} from './state'
-import {course, tracks,names,dueIds,questionIds,begin,shuffled,answer,getQuestion,score,tiers,xpOf,rankOf,rankNames,nextLesson} from './engine'
+import {course, tracks,names,dueIds,questionIds,begin,shuffled,answer,getQuestion,score,tiers,xpOf,rankOf,rankNames,getTrack} from './engine'
 import type {Session} from './engine'
 import {art,colors,num} from './assets'
 import {LessonSprite,Title,Back,LessonRow} from './shared'
@@ -17,7 +17,13 @@ export function Practice(){
  const [count,setCount]=useState(5)
  const due=dueIds(user,today)
  const pool=questionIds(course.filter(l=>(track==='all'||l.track===track)&&(!rank||l.rank===rank)))
- const roundSize=count>pool.length?5:count
+ const [adjusted,showAdjustment]=useState(false)
+ function setPool(t:string,r:number){
+  const available=questionIds(course.filter(l=>(t==='all'||l.track===t)&&(!r||l.rank===r))).length
+  showAdjustment(count>available)
+  if(count>available)setCount(5)
+  setTrack(t);setRank(r)
+ }
  const next=Object.values(user.review).map(x=>x.due).sort()[0]
  const weak=Array.from(new Set(due.map(q=>getQuestion(q).lesson)))
  const active=user.session?.reward===undefined&&user.session&&(user.session.mode!=='daily'||user.session.day===today)
@@ -29,25 +35,26 @@ export function Practice(){
  <h2><Swords size={22}/> Custom practice</h2>
  <div role="group" aria-labelledby="arena-tracks" className="arena-options">
   <div className="row"><span id="arena-tracks">Learning track</span>
-   <button className="arena-mix" aria-pressed={track==='all'} onClick={()=>setTrack('all')}><Shuffle size={14}/>All tracks</button>
+   <button className="arena-mix" aria-pressed={track==='all'} onClick={()=>setPool('all',rank)}><Shuffle size={14}/>All tracks</button>
   </div>
   <div className="arena-tiles">{tracks.map(t=>
-   <button key={t} data-track={t} className="arena-tile" style={{'--tint':colors[t]} as CSSProperties} aria-pressed={track===t} onClick={()=>setTrack(t)}>
+   <button key={t} data-track={t} className="arena-tile" style={{'--tint':colors[t]} as CSSProperties} aria-pressed={track===t} onClick={()=>setPool(t,rank)}>
     <img alt="" src={art(t)}/><span>{names[t]}</span>{track===t&&<Check size={17} strokeWidth={3}/>}
    </button>)}</div>
  </div>
  <div role="group" aria-labelledby="arena-difficulty" className="arena-options">
   <div className="row"><span id="arena-difficulty">Difficulty</span><span aria-live="polite">{rank?tiers[rank-1]:'All ranks'}</span></div>
   <div className="arena-ranks">{['All ranks',...tiers].map((tier,n)=>
-   <button key={tier} className="arena-rank" title={tier} aria-label={n?'Rank '+n+' · '+tier:tier} aria-pressed={rank===n} onClick={()=>setRank(n)}>
+   <button key={tier} className="arena-rank" title={tier} aria-label={n?'Rank '+n+' · '+tier:tier} aria-pressed={rank===n} onClick={()=>setPool(track,n)}>
     {n?<img alt="" src={art('rank'+n)}/>:<Layers3 size={24}/>}{n?num(n):'All'}
    </button>)}</div>
  </div>
  <div role="group" aria-labelledby="arena-questions" className="arena-options">
   <div className="row"><span id="arena-questions">Questions</span><span aria-live="polite">{pool.length} available</span></div>
-  <div className="arena-count">{[3,5,10,20].map(n=><button key={n} disabled={pool.length<n} aria-pressed={roundSize===n} onClick={()=>setCount(n)}>{n}</button>)}</div>
+  <div className="arena-count">{[3,5,10,20].map(n=><button key={n} disabled={pool.length<n} aria-pressed={count===n} onClick={()=>{setCount(n);showAdjustment(false)}}>{n}</button>)}</div>
+  {adjusted&&<p className="round-note" role="status">Only {pool.length} questions match. This round is now {count} questions.</p>}
  </div>
- <button className="btn primary" onClick={()=>start('drill',shuffled(pool).slice(0,roundSize))}>Start practice <ArrowRight size={16}/></button>
+ <button className="btn primary" onClick={()=>start('drill',shuffled(pool).slice(0,count))}>Start practice · {count} questions <ArrowRight size={16}/></button>
  <p className="hint">Earn XP in lessons and daily challenges. Practice builds recall.</p>
  </section>
  <aside><Daily/><section className="panel review"><h2><History size={21}/>Spaced review</h2>
@@ -97,7 +104,8 @@ export function Quiz(){
 function Result({s}:{s:Session}){
  const {user,set,today}=useGame()
  const rank=rankOf(user),total=score(s),l=getQuestion(s.ids[0]).lesson,lesson=s.mode==='lesson',passed=total>=2
- const next=nextLesson(user)
+ const route=getTrack(l.track),cut=route.indexOf(l)+1
+ const next=[...route.slice(cut),...route.slice(0,cut)].find(stop=>!user.passed.includes(stop.id))
  const promoted=Boolean(s.reward&&Math.floor((xpOf(user)-s.reward)/600)<rank-1)
  const missed=s.ids.filter((_,i)=>s.answers[i]!==1)
  const retry=()=>set({...user,session:begin(s.mode,s.ids,today)})
@@ -106,7 +114,8 @@ function Result({s}:{s:Session}){
  <img width="112" src={art(s.mode==='daily'&&!promoted?'crate':'rank'+rank)} alt=""/>
  <div className="eyebrow">{titles[s.mode]}</div><h1>{promoted?'Rank up!':lesson?(passed?'Lesson passed':'Take another run'):s.mode==='daily'?'Challenge complete':'Round complete'}</h1>
  {promoted&&<h2 className="mint">{rankNames[rank-1]}</h2>}<p>{total} / {s.ids.length} correct {s.reward? ' · +'+s.reward+' XP':''} · {rankNames[rank-1]}</p>
- {!!s.reward&&<span className="xp-pop">+{s.reward} XP</span>}<div className="actions">{lesson&&!passed?<button className="btn primary" onClick={retry}><RotateCcw size={16}/>Retry lesson</button>:<button className="btn primary" onClick={()=>close(lesson&&next?'lesson/'+next.id:'home')}>{lesson&&next?'Next lesson':'Dashboard'}<ArrowRight size={16}/></button>}
+ {lesson&&passed&&<p className="next-local">{next?'Up next in '+names[l.track]+' · '+next.title:names[l.track]+' complete. Pick a new district on the city map.'}</p>}
+ {!!s.reward&&<span className="xp-pop">+{s.reward} XP</span>}<div className="actions">{lesson&&!passed?<button className="btn primary" onClick={retry}><RotateCcw size={16}/>Retry lesson</button>:<button className="btn primary" onClick={()=>close(lesson&&next?'lesson/'+next.id:'home')}>{lesson&&next?'Next lesson':'City map'}<ArrowRight size={16}/></button>}
  {lesson&&!!s.reward&&<a className="btn secondary" href="#profile"><span style={{width:28}}><LessonSprite lesson={l}/></span>View collection</a>}
  <button className="btn secondary" onClick={()=>close(lesson?'lesson/'+l.id:'practice')}>{lesson?'Read lesson':'Practice arena'}</button></div></div>
  {missed.length>0?<><h2 className="spaced">Review your misses</h2>{missed.map(id=>{const {lesson,quiz}=getQuestion(id);return <section className="panel miss" key={id}><h3>{quiz[0]}</h3><p className="mint"><CheckCircle2 size={16}/>{quiz[1]}</p><p>{quiz[4]}</p><a className="text-link" href={'#lesson/'+lesson.id}><BookOpen size={16}/>{lesson.title}</a></section>})}</>:null}

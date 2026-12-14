@@ -1,4 +1,5 @@
-import {useRef,useState} from 'react'
+import {useRef} from 'react'
+import {useLessonReturn,useWorkspace} from './journey'
 import {ArrowRight,ArrowLeft,RotateCcw,Lightbulb,RadioTower,MemoryStick,Disc3,MessageSquare,ScanText,Cpu,Network,Database,Send,Check,Shuffle} from 'lucide-react'
 import {Title,Source,LessonRow} from './shared'
 import {lookup,estimateMemory,estimateYield} from './engine'
@@ -38,7 +39,7 @@ function Monitor({step}:{step:number}){
  </div>
 }
 function Path(){
- const [i,select]=useState(0)
+ const [i,select]=useWorkspace('lab.step',0)
  const stage=useRef<HTMLElement>(null)
  function advance(next:number){
   select(next)
@@ -80,7 +81,7 @@ function Rack({weights,size,count}:{weights:number,size:number,count:number}){
  </div>
 }
 function Memory(){
- const [params,p]=useState(70),[bits,b]=useState(16),[size,c]=useState(80)
+ const [params,p]=useWorkspace('lab.params',70),[bits,b]=useWorkspace('lab.bits',16),[size,c]=useWorkspace('lab.capacity',80)
  const {weights,minDevices,free}=estimateMemory(params,bits,size)
  return <>
  <div className="experiment memory-bench panel" data-track="compute">
@@ -104,9 +105,9 @@ function Memory(){
  <div className="panel results"><LessonRow lesson={lookup['kv-cache']}/><LessonRow lesson={lookup['hbm-bandwidth']}/></div></>
 }
 function Wafer(){
- const [area,a]=useState(400),[density,d]=useState(.12)
+ const [area,a]=useWorkspace('lab.area',400),[density,d]=useWorkspace('lab.density',.12)
  const {pass,dies,expected}=estimateYield(area,density)
- const [sample,roll]=useState<number[]>([])
+ const [sample,roll]=useWorkspace<number[]>('lab.sample',[])
  const outcomes=dies.map(({good},i)=>sample[i]===undefined?good:sample[i]<pass)
  const passed=outcomes.filter(Boolean).length
  const side=Math.sqrt(area)
@@ -137,6 +138,7 @@ function Wafer(){
  <div className="panel results"><LessonRow lesson={lookup['defect-density']}/><LessonRow lesson={lookup['chiplet-break-even']}/></div></>
 }
 export function Labs({tab}:{tab:string}){
+ useLessonReturn()
  const page=['memory','wafer'].includes(tab)?tab:'stack'
  return <div className="wide labs lab-bay"><Title title="Interactive labs" sub="Follow a request through the AI stack or change the assumptions behind a chip design."/>
  <div className="tabs bench-tabs">{([['stack','Trace a prompt',RadioTower],['memory','Model memory',MemoryStick],['wafer','Wafer yield',Disc3]] as const).map(([id,label,Icon])=><a href={'#labs/'+id} key={id} aria-current={page===id?'page':undefined} className={page===id?'selected':''}><Icon size={19}/>{label}</a>)}</div>
