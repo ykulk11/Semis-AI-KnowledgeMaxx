@@ -1,10 +1,20 @@
 import {readFile,writeFile,copyFile} from 'node:fs/promises'
-let html=await readFile('dist/index.html','utf8')
+import {build} from 'vite'
+
+// Keep the hosted build's hashed, cacheable assets. Only the offline copy
+// needs its own in-memory bundle with the artwork and fonts embedded.
+const {output}=await build({
+  logLevel:'error',
+  build:{write:false,assetsInlineLimit:()=>true}
+})
+const files=Object.fromEntries(output.map(file=>[file.fileName,file.type==='chunk'?file.code:file.source]))
+let html=files['index.html']
 const js=html.match(/<script [^>]*src="\.\/([^"]+\.js)"[^>]*><\/script>/)
 const css=html.match(/<link [^>]*href="\.\/([^"]+\.css)"[^>]*>/)
 if (!js || !css) throw Error('Missing entry point')
-const content=await readFile('dist/'+js[1],'utf8')
-const style=await readFile('dist/'+css[1],'utf8')
+const content=files[js[1]]
+const style=files[css[1]]
+if(!content||!style||output.length!==3)throw Error('The offline bundle still requires external files')
 const data=await readFile('public/feed.json','utf8')
 const logo=await readFile('public/mark.svg')
 html=html.replace(js[0],'').replace(css[0],()=>'<style>'+style+'</style>')
