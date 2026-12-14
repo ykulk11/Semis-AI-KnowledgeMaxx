@@ -29,7 +29,7 @@ header{border-bottom:1px solid #202630;background:#0b1017}
 nav{height:100%;gap:clamp(20px,2.45vw,39px)}
 nav a{gap:8px;position:relative;font-size:14px;font-weight:550;height:100%;color:var(--muted)}
 nav a[aria-current]{color:var(--mint)}
-nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--mint);border-radius:3px}
+header nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--mint);border-radius:3px}
 nav a:hover,.back:hover,.text-link:hover,.profile-link:hover{color:white}
 .icon{justify-content:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;color:var(--muted)}
 .icon:hover{background:#ffffff0b}
@@ -374,4 +374,50 @@ output,.formula{font:14px Plex;color:var(--mint)}
  .metrics strong{font-size:20px}
  .labs>.tabs{gap:1px}.labs>.tabs a{font-size:12px;padding-inline:6px}
  .experiment .tabs button{padding-inline:9px}
+}
+
+/* ---------- in-world surfaces (Phase 1: kill the box) ----------
+   Panels become street signage: dark violet slab, neon top edge,
+   cut corner, hard pixel shadow, faint window-grid texture. Every
+   existing .panel surface inherits this immediately; Phase 2 refines
+   per district via data-district + .sq-dock/.sq-holo (scene.css). */
+.panel{position:relative;border:1px solid #3a2d57;border-top:2px solid color-mix(in srgb,var(--d-neon,var(--mint)) 62%,#3a2d57);
+ border-radius:3px 15px;padding:24px;min-width:0;color:var(--white);
+ background:linear-gradient(112deg,color-mix(in srgb,var(--d-neon,var(--mint)) 7%,#14102a),#100c22 55%),
+  repeating-conic-gradient(#ffffff06 0 25%,transparent 0 50%);
+ background-size:auto,13px 15px;
+ box-shadow:0 16px 32px #02010c8c,inset 0 1px #ffffff14}
+.panel:before{content:"";position:absolute;top:-2px;right:22px;width:44px;height:2px;
+ background:var(--d-light,var(--mint));box-shadow:0 0 10px var(--d-neon,var(--mint))}
+.btn{border-radius:3px 11px;box-shadow:0 3px 0 #00000055}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #00000055}
+.tabs{gap:2px;border-bottom:2px solid #2e2450;padding-bottom:0}
+.tabs button,.tabs a{border-radius:3px 10px 0 0;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs .selected{border-bottom-color:var(--d-neon,var(--mint));box-shadow:0 6px 14px -8px var(--d-neon,var(--mint))}
+.search,select{border-radius:3px 11px;background:#0d0a20;border-color:#3a2d57;
+ box-shadow:inset 0 2px 8px #00000066}
+.search:focus-within,select:focus-visible{border-color:var(--d-neon,var(--mint));
+ box-shadow:inset 0 2px 8px #00000066,0 0 14px color-mix(in srgb,var(--d-neon,var(--mint)) 30%,transparent)}
+.lesson-row{border-bottom:1px solid #2a2145;border-left:3px solid color-mix(in srgb,var(--d-neon,var(--mint)) 55%,transparent);
+ background:linear-gradient(90deg,color-mix(in srgb,var(--d-neon,var(--mint)) 6%,transparent),transparent 42%)}
+.answer{border-radius:3px 12px;border-left:4px solid #3a2d57;background:linear-gradient(100deg,#171233,#100c22 60%)}
+.answer:hover:not(:disabled){border-left-color:var(--mint);box-shadow:0 0 16px #c6a2ff2e}
+dialog{border-radius:3px 16px;border:1px solid #5a4485;border-top:3px solid var(--mint);
+ background:linear-gradient(115deg,#1a1236,#100c24 60%);box-shadow:0 30px 80px #000c,0 0 34px #b98cff33}
+dialog::backdrop{background:#04020fb8}
+.chip{border-radius:3px 9px;border:1px solid #7751a6;background:#241743}
+.notice{border-radius:3px 12px}
+.empty{border:1px dashed #4a3a6e;border-radius:3px 14px;background:#120e28aa}
+.bar{border-radius:2px;background:#2c2149;mask-image:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 11px)}
+.bar span{border-radius:0;box-shadow:0 0 8px currentColor}
+/* Header as transit signage: station plates, lit active stop. */
+header{background:linear-gradient(180deg,#0d0a20,#09071a)}
+nav a{padding-inline:4px}
+header nav a[aria-current]:before{content:"";position:absolute;inset:14px -7px;background:#1d1438;
+ border:1px solid #4a3a6e;border-radius:3px 10px;z-index:-1;box-shadow:0 0 16px #b98cff2e}
+nav a{isolation:isolate}
+.logo{text-shadow:0 0 18px #ff8fd044}
+@media(max-width:759px){
+ header nav a[aria-current]:before{inset:5px 6px}
+ .panel{padding:19px}
 }

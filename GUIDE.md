@@ -2,7 +2,7 @@
 
 [Start learning](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/) · [Explore the labs](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#labs) · [Industry intel](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#intel)
 
-The course has six tracks, five ranks and 60 lessons. Each lesson has a technical explanation, an intuition and trade-offs view, key terms, original sources and a three-question quiz. Any lesson is accessible from the start. Press Cmd+K or Ctrl+K to search.
+The course has ten tracks, five ranks and 130 lessons. The original six districts carry 15 lessons each, three per rank: Foundry Bay (Semiconductors), The Cortex (AI Foundations), Logic Spire (Chip Architecture), Server Port (AI Infrastructure), Bot Bazaar (Applied AI) and Exchange Tower (Industry & Markets). The four newer districts carry 10 each, two per rank: Laser Row (Optics & Photonics), The Stackyard (Packaging & Memory), Dynamo Yards (Power & Cooling) and Servo Yards (Robotics & Physical AI). Every tab is a living district of Neon City, with its own skyline that lights up as you pass lessons. Each lesson has a technical explanation, an intuition and trade-offs view, key terms, original sources and a three-question quiz. Any lesson is accessible from the start. Press Cmd+K or Ctrl+K to search.
 
 Pass with two correct answers to earn 50 XP once. Every 600 XP earns a new rank, up to rank five. The daily challenge draws from five different tracks at your current rank and awards 10 XP per correct answer once per local calendar day. A wrong answer goes straight to review. With successive correct answers, the interval grows from one day to three, seven, fourteen, thirty and ninety days. Custom practice and review affect retention and streaks but do not earn XP.
 
@@ -10,11 +10,11 @@ Progress stays in local storage on the current browser and origin. Click your av
 
 ## Getting around Neon City
 
-Select a district on the [City map](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#home). Your courier flies there and the panel below the skyline offers your next lesson. Use the arrow buttons to switch districts, or use the arrow keys while a district sign has keyboard focus. Zoom in and drag to explore. On a phone, swipe the skyline or tap the small map. The sparkle button controls pixel motion and sound. Device settings for reduced motion take priority.
+The transit line under the header lists all ten districts with your progress in each, so you can jump straight to one from any tab. Or select a district on the [City map](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#home). Your courier flies there and the panel below the skyline offers your next lesson. Use the arrow buttons to switch districts, or use the arrow keys while a district sign has keyboard focus. Zoom in and drag to explore. On a phone, swipe the skyline or tap the small map. The sparkle button controls pixel motion and sound. Device settings for reduced motion take priority.
 
-In [Learn](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#learn), select a stop on the district line to narrow the library to that subject. Select it again to see every subject. You can combine that filter with rank, bookmarks and search. Inside a lesson, use the ten numbered stops to move through its district. Switch to **In plain English** for an analogy, a real trade-off and a misconception to watch for. Each lesson quiz you pass lights up an icon in [your collection](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#profile).
+In [Learn](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#learn), select a stop on the district line to narrow the library to that subject. Select it again to see every subject. You can combine that filter with rank, bookmarks and search. Inside a lesson, use the numbered stops to move through its district, 15 stops in the original six districts and 10 in the newer four. Switch to **In plain English** for an analogy, a real trade-off and a misconception to watch for. Each lesson quiz you pass lights up an icon in [your collection](https://ykulk11.github.io/Semis-AI-KnowledgeMaxx/#profile).
 
-Try tracing a prompt through the stack, changing the precision of model weights, or sampling defects on a wafer in Labs. The dial in Intel selects a publisher. Read a headline at its original source or follow the lesson link for context.
+Labs has five benches. Trace a prompt through the stack, change the precision of model weights, sample defects on a wafer, close an optics link budget in decibels, or plan power and cooling for a rack hall. The dial in Intel selects a publisher, and the topic signs filter by district, optics, packaging, power and robotics included. Read a headline at its original source or follow the lesson link for context.
 
 ## City controls and sound
 
@@ -28,12 +28,12 @@ Use **Add music** to select multiple audio files or ZIPs, up to 384 MB and 400 t
 
 - Change the built-in array in `src/tracks.js`. Each entry has a title, artist, URL and optional fallback URL. Use HTTPS with CORS enabled for hosted audio. The two bundled instrumentals work offline. For a personal build, drop files into `src/music/` and build locally. Git ignores that directory, but **the build will include its contents**. Keep that build private.
 - `src/deck.tsx` holds one persistent audio element. Its analyser measures 12 frequency bands and uses the lowest three for the district pulse. `src/library.ts` handles imports and `src/sfx.ts` synthesizes cues.
-- `src/terminal.tsx` holds the district coordinates, connections, radar, progress previews and news drawer. Edit the pixel paths and vent locations in `src/weather.tsx` if you replace a skyline. `src/effects.tsx` handles cursor physics and reward effects.
-- Add lessons in `src/data` with stable identifiers, a district, rank, definitions, sources, quiz questions and matching plain-English notes. Update district totals, artwork and tests when expanding beyond the current ten lessons per district.
+- `src/districts.ts` is the district registry: names, taglines, palettes, landmarks, panorama coordinates, neighbors and weather for all ten districts, in a frozen order (append new districts, never reorder). `src/scene.tsx` and `src/scene.css` render the living district scenes every tab uses. `src/terminal.tsx` holds the radar, progress previews and news drawer. Edit the pixel paths and vent locations in `src/weather.tsx` if you replace a skyline. `src/effects.tsx` handles cursor physics and reward effects.
+- Add lessons in `src/data` with stable identifiers, a district, rank, definitions, sources, quiz questions and matching plain-English notes in the paired Notes module. District totals are derived from the course, so counters follow automatically. The painted sprite sheet covers the original six districts' first ten lessons; anything beyond it gets a procedural pixel building in district neon, so new lessons never show a wrong icon. A district with any lessons must cover all five ranks or the tests go red on purpose.
 
 ## Run the project
 
-Use Node 24 or newer and npm. Install dependencies with `npm ci`. Start the local server with `npm run dev`. Run the course and engine tests with `npm run check`. Build with `npm run build`. Serve the static output with `npm run preview`.
+Use Node 24 or newer and npm. Install dependencies with `npm ci`, then start the local server with `npm run dev` and open the address it prints (http://127.0.0.1:5173 by default). Run the type check plus course and engine tests with `npm run check`. Build with `npm run build`, which also produces the single-file offline copy. Serve the static output with `npm run preview`. Use `npm run refresh` to regenerate the checked-in intel feed in `public/feed.json`.
 
 The build also creates a self-contained `StackQuest.html` with a copy of the latest available stories. It works when opened directly from disk. The hosted site and the local server can update the feed. A downloaded copy retains the news available when built.
 
@@ -43,7 +43,7 @@ The GitHub Pages workflow runs on a push to main, on demand and at 01:17, 07:17,
 
 Stories link to their publishers. A source outage keeps that publisher's fallback entries. If every feed fails, the refresh exits unsuccessfully and Pages keeps serving the existing site. Keyword matches suggest a topic and a supporting lesson. They can be imprecise. Only the headlines refresh automatically. The vetted curriculum is maintained separately in `src/data`. To update it, edit the topic module with its source URLs and quiz and the corresponding Notes module. Keep existing lesson IDs and question order stable so saved progress still maps correctly. Run the tests before release.
 
-The wafer and memory experiments are simplified models. Illustrative inputs are adjustable and each lab explains what it omits. Numerical examples in the course are either labeled assumptions or tied to the source period in the lesson.
+The lab benches are simplified models, the wafer, memory, optics and power ones included. Illustrative inputs are adjustable and each lab explains what it omits. Numerical examples in the course are either labeled assumptions or tied to the source period in the lesson.
 
 ## Built with
 

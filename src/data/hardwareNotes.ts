@@ -119,4 +119,65 @@ export const hardwareNotes: Record<string, [string, string, string, string]> = {
     'More microbatches reduce the fraction of a balanced schedule spent filling and draining the pipeline. They cannot fix a persistently slow stage because every microbatch still has to pass through it.',
     'transformer-attention',
   ],
+
+  'cpu-comeback': [
+    'Think of a film set with a brilliant camera crew and one producer who must approve every shot. Speeding up the cameras helps only until everyone waits on approvals. A GPU server works the same way when the host CPU prepares batches, launches kernels and handles requests more slowly than the accelerator consumes them.',
+    'When a team profiles an AI service and finds GPUs idle in short gaps, the fix may be more CPU cores, faster tokenization or overlapping data loading rather than another accelerator. Buying GPU capacity without checking the host can leave the expensive part waiting on the cheap part.',
+    'A faster CPU does not make dense matrix multiplication cheap. The host wins at branching, coordination and irregular work, while the accelerator still owns the large regular arithmetic that dominates model computation.',
+    'agents-workflows',
+  ],
+  'sparsity-quantization-hardware': [
+    'Imagine packing a suitcase by folding clothes tighter and leaving out items you never wear. Quantization folds each number into fewer bits, and sparsity leaves out weights that contribute nothing. The suitcase gets lighter, but you must check nothing essential was crushed or left behind.',
+    'A serving team can fit a quantized model on fewer GPUs or raise batch size in the freed memory. The saving is real only if quality tests on representative prompts still pass and the kernel actually runs faster on the target chip.',
+    'Half the weights being zero does not guarantee half the runtime. Without a pattern the hardware can skip, the chip may spend its time locating the surviving values instead of multiplying them.',
+    'efficient-decoding',
+  ],
+  'scale-up-vs-scale-out': [
+    'Picture a kitchen where cooks share one counter versus cooks in separate buildings sending dishes by courier. Sharing the counter is fast but the kitchen fits only so many people. Couriers reach a whole city, yet every handoff adds delay that recipes with constant tasting cannot tolerate.',
+    'Cluster buyers compare rack-scale systems against looser server networks by asking which parallelism their models need. A design that keeps tensor-parallel groups inside the fast domain can justify expensive switches, while batch inference may scale out cheaply.',
+    'Scale-out is not simply worse. It reaches far larger fleets, isolates failures and lets capacity grow server by server, which is why the largest clusters combine both approaches.',
+    'parallel-layout',
+  ],
+  'inference-serving-systems': [
+    'Think of a restaurant where some orders need a long preparation and others need a quick finishing step every minute. If one huge banquet order monopolizes the kitchen, every seated table waits for its next course. Serving systems schedule prefill and decode with the same tension.',
+    'A product team promising fast first tokens must test under peak arrival rates, because queueing delay grows sharply as utilization approaches capacity. Average latency in a quiet benchmark says little about the ninety-ninth percentile during a launch.',
+    'A bigger batch does not always mean happier users. It raises total tokens per second while each individual request may wait longer for its next token, so throughput and latency must be reported together.',
+    'inference-latency',
+  ],
+  'custom-asic-vs-gpu-economics': [
+    'Imagine a bakery deciding between a general oven and a custom line built for one loaf. The custom line is faster per loaf, but only a bakery selling that loaf all day for years recovers the build cost. A changing menu makes the general oven the safer asset.',
+    'Hyperscalers can justify custom silicon because their internal demand is enormous and steady, and because a credible alternative improves negotiations with GPU suppliers. A smaller operator renting the same chips faces a very different break-even.',
+    'A custom chip with better peak efficiency can still lose money if compilers lag, memory supply is short or utilization is low. Peak specifications are not the same as cost per useful token.',
+    'cloud-break-even',
+  ],
+  'storage-for-ai': [
+    'Picture a factory whose machines consume parts faster than trucks can deliver them. Adding machines does nothing until the loading dock, warehouse aisles and forklifts keep up. Storage plays that supply role for GPUs during training and checkpoint recovery.',
+    'Checkpoint speed decides how much training time a failure can erase and how often teams dare to save. Fast parallel storage therefore buys reliability as well as throughput, especially on jobs that run for weeks.',
+    'Total stored capacity is not the binding number by itself. A huge archive that delivers data slowly still starves GPUs, while a smaller fast tier can keep the active dataset flowing.',
+    'kv-cache',
+  ],
+  'cluster-networking-fabrics': [
+    'Imagine every office in a city sending couriers at the same minute because a meeting ended everywhere at once. Roads that look ample on average jam at the synchronized peak. Collective communication creates that same rush inside a training cluster.',
+    'Fabric choices show up directly in training step time, so buyers benchmark collectives at full scale rather than trusting per-link specifications. A cheaper network that adds milliseconds to every step can waste far more in idle GPU time.',
+    'More bandwidth on each link does not fix a hotspot if routing keeps sending large flows down the same path. Balance across paths matters as much as the speed of any single link.',
+    'training-compute',
+  ],
+  'orchestration-scheduling': [
+    'Think of an airline that needs a full crew before a flight can depart. Sending the pilots to one airport and the cabin crew to another strands everyone. Gang scheduling keeps a training job’s workers together so none sit idle waiting for peers.',
+    'Scheduler policy is where cluster economics meet fairness between teams. Strict reservations protect large jobs but waste capacity, while aggressive backfilling raises utilization and can delay the biggest training runs.',
+    'A fully allocated cluster is not necessarily a productive one. Jobs stalled on data or communication hold GPUs that look busy in allocation reports while producing little useful progress.',
+    'training-compute',
+  ],
+  'reliability-checkpointing': [
+    'Imagine writing a long document on a computer that crashes every few days. Saving every minute wastes attention, saving once a day risks losing a day of writing. Checkpoint intervals for training jobs solve the same trade-off with much larger stakes.',
+    'At frontier scale, reliability engineering is a direct lever on cost per trained model. Faster recovery and fewer stragglers can recover the equivalent of many GPUs without buying any new hardware.',
+    'Checkpointing does not prevent failures or guarantee a clean restart. Corrupted state, slow storage and sick replacement nodes can still extend recovery, which is why teams rehearse restarts.',
+    'agent-evaluation',
+  ],
+  'neocloud-economics': [
+    'Think of an airline leasing expensive aircraft. The planes must fly full, on profitable routes, for years to cover lease and fuel costs. A GPU fleet has the same shape: fixed obligations continue whether customers rent the capacity or not.',
+    'Investors reading a neocloud look past headline GPU counts to contracted backlog, customer concentration, power secured and debt maturities. Those details decide whether growth is funded by committed revenue or by hope.',
+    'Renting GPUs by the hour does not make the underlying asset cheap or short-lived. Someone still owns the hardware risk, and the rental price must recover it over the fleet’s useful life.',
+    'ai-supply-chain',
+  ],
 }

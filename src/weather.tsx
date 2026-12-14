@@ -39,7 +39,7 @@ function puff(){
  return tile
 }
 
-function startWeather(layer:HTMLDivElement,night:boolean){
+function startWeather(layer:HTMLDivElement,night:boolean,variant:WeatherVariant='auto'){
  const world=layer.closest<HTMLElement>('.world')
  const view=layer.closest<HTMLElement>('.panorama')
  if(!world||!view)return
@@ -176,8 +176,8 @@ function startWeather(layer:HTMLDivElement,night:boolean){
    ctx.fillRect(a-1,b-6,2,13);ctx.fillRect(a-6,b-1,13,2)
   }
   ctx.restore()
-  if(night)drops(dt)
-  else{
+  if(variant==='rain'||(variant==='auto'&&night))drops(dt)
+  else if(variant!=='clear'){
    ctx.fillStyle='#ffe4a1'
    for(const s of sparks){
     const drift=(time*s.speed*.057+s.y*.01)%1
@@ -225,10 +225,14 @@ function startWeather(layer:HTMLDivElement,night:boolean){
  }
 }
 
-export function Weather({night}:{night:boolean}){
+/** 'auto' preserves the shipped behavior: rain at midnight, sparks at
+ * sunset. District scenes have their own weather (scene.tsx); this
+ * variant hook is for the panorama plate only. */
+export type WeatherVariant='auto'|'rain'|'sparks'|'clear'
+export function Weather({night,variant='auto'}:{night:boolean,variant?:WeatherVariant}){
  const layer=useRef<HTMLDivElement>(null)
  const plate=night&&art('moon')||art('city')
- useEffect(()=>startWeather(layer.current!,night),[night])
+ useEffect(()=>startWeather(layer.current!,night,variant),[night,variant])
  return <div ref={layer} className={'city-weather'+(night?' midnight':'')} aria-hidden="true"
   style={{'--plate':'url("'+plate+'")'} as CSSProperties}>
   <div className="neon-sky">

@@ -1,8 +1,12 @@
 import {useEffect,useRef,useState} from 'react'
-import {CassetteTape,Check,ChevronDown,Disc3,FolderPlus,ListMusic,Pause,Play,Shuffle,SkipBack,SkipForward,Trash2,Volume2,VolumeX,X} from 'lucide-react'
+import type {CSSProperties,KeyboardEvent as ReactKeyboardEvent,PointerEvent as ReactPointerEvent} from 'react'
+import {CassetteTape,Check,ChevronDown,Disc3,FolderPlus,ListMusic,Pause,Play,RadioTower,Shuffle,SkipBack,SkipForward,Trash2,Volume2,VolumeX,X} from 'lucide-react'
 import {audioContext,playCue,useSfx} from './sfx'
 import {tracks} from './tracks.js'
 import {loadSongs,importSongs,clearSongs,type Song} from './library'
+import {districtDefs,districtOf,districtVars,hashSeed,isTrack,seeded} from './districts'
+import {DistrictScene} from './scene'
+import type {Track} from './types'
 import './deck.css'
 
 type Queue={songs:Song[],at:number}
@@ -36,6 +40,33 @@ function release(old:Song[],keep:Song[]=[]){
  for(const song of old)if(song.url.startsWith('blob:')&&!active.has(song.url))URL.revokeObjectURL(song.url)
 }
 
+/* District stations: each district is a rooftop radio preset. Tuning
+   re-themes the deck (palette, skyline seed, sign) and, while shuffle
+   is on, re-sequences the queue deterministically from the shelf's
+   canonical order. It never touches the audio source, the current
+   song, or stored/imported music. The preset is a new preference key;
+   the existing sq-deck-* keys keep their exact meaning. */
+const freqOf=(id:Track)=>(88.1+districtDefs.findIndex(d=>d.id===id)*1.7).toFixed(1)
+function initialStation():Track{
+ try{
+  const saved=localStorage.getItem('sq-deck-station')
+  if(isTrack(saved))return saved
+ }catch{/* Browser storage is optional. */}
+ const arg=location.hash.slice(1).split('/')[1]
+ return isTrack(arg)?arg:'systems'
+}
+function stationQueue(shelf:Song[],station:Track,keep:Song):Queue|null{
+ const at=shelf.indexOf(keep)
+ if(at<0||shelf.length<2)return null
+ const rand=seeded(hashSeed(station+'|'+shelf.map(s=>s.title).join('|')))
+ const copy=shelf.slice()
+ for(let i=copy.length-1;i>0;i--){
+  const j=Math.floor(rand()*(i+1))
+  ;[copy[i],copy[j]]=[copy[j],copy[i]]
+ }
+ return {songs:copy,at:copy.indexOf(keep)}
+}
+
 // Only the music source passes through this analyser. UI sounds never move the map.
 function connect(audio:HTMLAudioElement,context:AudioContext):Graph{
  const analyser=context.createAnalyser(),gain=context.createGain()
@@ -47,9 +78,13 @@ function connect(audio:HTMLAudioElement,context:AudioContext):Graph{
  source.connect(analyser).connect(gain).connect(context.destination)
  return {context,analyser,gain,source}
 }
-function meter(graph:Graph,screen:HTMLElement|null){
+function meter(graph:Graph,screen:HTMLElement|null,stage:HTMLElement|null){
  const {context,analyser}=graph
  const bars=Array.from(screen?.querySelectorAll('i')??[])
+ /* The rooftop equalizer skyline: one lit building per analyser band,
+    plus --level on the deck root for the tower beacon and toggle glow.
+    Same rAF loop, same throttle, same hidden/reduced-motion gating. */
+ const towers=Array.from(stage?.querySelectorAll<HTMLElement>('.deck-eq i')??[])
  const data=new Uint8Array(analyser.frequencyBinCount)
  const limits=[26,69,115,185,300,480,760,1200,1950,3100,4900,8000,15500]
   .map(hz=>Math.min(data.length,Math.round(hz*analyser.fftSize/context.sampleRate)))
@@ -58,7 +93,9 @@ function meter(graph:Graph,screen:HTMLElement|null){
  function stop(){
   cancelAnimationFrame(frame)
   pin?.style.removeProperty('--bass')
+  stage?.style.removeProperty('--level')
   for(const b of bars)b.style.transform=''
+  for(const b of towers)b.style.transform=''
  }
  function draw(now:number){
   if(document.hidden||!document.documentElement.classList.contains('motion')){stop();return}
@@ -77,9 +114,11 @@ function meter(graph:Graph,screen:HTMLElement|null){
    const volume=Math.sqrt(power/Math.max(1,limits[i+1]-limits[i]))/255
    if(i<3)bass+=volume/3
    if(bars[i])bars[i].style.transform='scaleY('+Math.max(.025,volume).toFixed(3)+')'
+   if(towers[i])towers[i].style.transform='scaleY('+Math.max(.14,Math.min(1,volume*1.25)).toFixed(3)+')'
   }
   peak=Math.max(peak*.79,bass*bass)
   pin?.style.setProperty('--bass',peak.toFixed(2))
+  stage?.style.setProperty('--level',peak.toFixed(2))
  }
  function restart(){
   stop()
@@ -106,6 +145,9 @@ export function NeonDeck(){
  const [playing,setPlaying]=useState(false),[waiting,setWaiting]=useState(false)
  const [duration,setDuration]=useState(0),[position,setPosition]=useState(0)
  const [volume,setVolume]=useState(()=>setting('volume',.52)),[mute,setMute]=useState(()=>!!setting('mute',0))
+ const [station,setStation]=useState<Track>(initialStation)
+ const jog=useRef<{x:number,at:number,moved:boolean}|null>(null)
+ const dialing=useRef(false)
  const [sound,toggleSound]=useSfx()
  const {songs,at}=queue,track=songs[at]
  const intent=useRef(false),attempt=useRef(0),backup=useRef(false)
@@ -162,7 +204,7 @@ export function NeonDeck(){
  const home=location.hash.split('/')[0]
  useEffect(()=>{
   if(!playing||muted||!graph.current||(!open&&!document.querySelector('.city')))return
-  return meter(graph.current,screen.current)
+  return meter(graph.current,screen.current,holder.current)
  },[playing,muted,open,home])
  useEffect(()=>{
   const node=graph.current
@@ -256,8 +298,54 @@ export function NeonDeck(){
   }catch(e){notify(e instanceof Error?e.message:'Music could not be updated. Try again.')}
   finally{setBusy(false);confirmClear(false)}
  }
+ function tune(id:Track){
+  if(id===station)return
+  setStation(id)
+  try{localStorage.setItem('sq-deck-station',id)}catch{/* Session only. */}
+  playCue('hover') /* a tuner tick, throttled inside playCue */
+  /* Station programming: with shuffle on, the preset re-sequences the
+     queue around the song already playing. Shuffle off keeps the
+     shelf's straight order; either way playback is untouched. */
+  if(mix&&track){
+   const next=stationQueue(onDevice?local.current:tracks,id,track)
+   if(next)setQueue(next)
+  }
+ }
+ function dialTo(e:ReactPointerEvent<HTMLDivElement>){
+  const r=e.currentTarget.getBoundingClientRect()
+  const i=Math.max(0,Math.min(districtDefs.length-1,Math.floor((e.clientX-r.left)/r.width*districtDefs.length)))
+  tune(districtDefs[i].id)
+ }
+ /* Turntable jog: horizontal drag scrubs, a plain click play/pauses,
+    arrow keys seek. Scrubbing only moves currentTime. */
+ function jogStart(e:ReactPointerEvent<HTMLButtonElement>){
+  jog.current={x:e.clientX,at:audio.current?.currentTime||0,moved:false}
+  e.currentTarget.setPointerCapture(e.pointerId)
+ }
+ function jogMove(e:ReactPointerEvent<HTMLButtonElement>){
+  const j=jog.current,player=audio.current
+  if(!j||!player||!duration)return
+  const dx=e.clientX-j.x
+  if(Math.abs(dx)>6)j.moved=true
+  if(!j.moved)return
+  const next=Math.max(0,Math.min(duration,j.at+dx*duration/260))
+  player.currentTime=next;setPosition(next)
+ }
+ function jogEnd(){
+  /* Let the click that follows a scrub see `moved` and stand down. */
+  setTimeout(()=>{jog.current=null},0)
+ }
+ function jogKeys(e:ReactKeyboardEvent<HTMLButtonElement>){
+  if(!duration||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return
+  e.preventDefault()
+  const next=Math.max(0,Math.min(duration,(audio.current?.currentTime||0)+(e.key==='ArrowRight'?10:-10)))
+  audio.current!.currentTime=next;setPosition(next)
+ }
+ const homeDistrict=districtOf(station)
+ const nextTrack=songs.length>1?songs[(at+1)%songs.length]:undefined
  const playingTitle=track?track.title+' · '+track.artist:'Add a track'
- return <div className="neon-deck" ref={holder} data-playing={playing}>
+ return <div className="neon-deck" ref={holder} data-playing={playing} data-district={station}
+  style={districtVars(station) as CSSProperties}>
   <audio ref={audio} crossOrigin="anonymous" preload="metadata"
    onTimeUpdate={e=>setPosition(e.currentTarget.currentTime||0)}
    onDurationChange={e=>setDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:0)}
@@ -266,21 +354,51 @@ export function NeonDeck(){
    onPause={()=>setPlaying(false)}
    onEnded={()=>step(1)} onError={e=>{if(e.currentTarget.error)failed()}}/>
   <button className="deck-toggle" ref={toggle} aria-label="Neon Deck" aria-expanded={open} aria-controls="neon-player"
-   title={playing?playingTitle:'Neon Deck · Music and sound'} onClick={()=>{show(!open);confirmClear(false)}}>
-   {playing?<Disc3 size={20}/>:<CassetteTape size={19}/>}<span>Neon Deck</span>
+   title={playing?playingTitle:'Neon Deck · '+freqOf(station)+' FM '+homeDistrict.district} onClick={()=>{show(!open);confirmClear(false)}}>
+   {playing?<Disc3 size={20}/>:<CassetteTape size={19}/>}<span>Neon Deck</span><i className="deck-toggle-beacon" aria-hidden="true"/>
   </button>
   {open&&<section className="deck-panel" id="neon-player" aria-label="Neon Deck music player">
-   <div className="deck-head">
-    <h2><CassetteTape size={21}/>Neon Deck</h2>
-    <span>{songs.length?String(at+1).padStart(2,'0')+' / '+String(songs.length).padStart(2,'0'):'Empty'}</span>
-    <button aria-label="Collapse player" onClick={()=>{show(false);toggle.current?.focus()}}><ChevronDown size={21}/></button>
-   </div>
-   <div className="deck-display">
-    <div className="deck-track" aria-live="polite">
-     <h3 title={track?.title}>{track?.title||'Add music'}</h3>
-     <p>{track?.artist||'Choose files below'}</p>
+   {/* The rooftop: the station district's living skyline behind the
+       club deck. Windows light with that district's lesson progress;
+       the equalizer buildings along the parapet dance to the music. */}
+   <div className="deck-hero">
+    <div className="deck-scene" aria-hidden="true">
+     <DistrictScene track={station} variant="backdrop" parallax={false}/>
     </div>
-    <div className="deck-spectrum" ref={screen} aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i}/>)}</div>
+    <div className="deck-tower" aria-hidden="true">
+     <i className="deck-tower-ring"/><i className="deck-tower-ring deck-tower-ring-b"/>
+     <span className="deck-tower-mast"/><span className="deck-tower-beacon"/>
+    </div>
+    <div className="deck-head">
+     <h2><RadioTower size={20}/><span>Neon Deck<small>Rooftop radio · Neon City</small></span></h2>
+     <span>{songs.length?String(at+1).padStart(2,'0')+' / '+String(songs.length).padStart(2,'0'):'Empty'}</span>
+     <button aria-label="Collapse player" onClick={()=>{show(false);toggle.current?.focus()}}><ChevronDown size={21}/></button>
+    </div>
+    <div className="deck-display">
+     <div className="deck-track" aria-live="polite">
+      <span className="deck-onair"><i aria-hidden="true"/>{playing?'On air':waiting?'Buffering':'Standby'} · {freqOf(station)} FM · {homeDistrict.district}</span>
+      <h3 title={track?.title}>{track?.title||'Add music'}</h3>
+      <p>{track?.artist||'Choose files below'}</p>
+      <div className="deck-spectrum" ref={screen} aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i}/>)}</div>
+     </div>
+     <div className="deck-turntable">
+      <span className="deck-tonearm" aria-hidden="true"><i/></span>
+      <button className="deck-platter" disabled={busy||!track}
+       aria-label={(playing||waiting?'Pause':'Play')+' on the turntable'}
+       title="Play / pause · drag sideways to scrub · arrow keys seek"
+       onPointerDown={jogStart} onPointerMove={jogMove} onPointerUp={jogEnd} onPointerCancel={jogEnd}
+       onKeyDown={jogKeys}
+       onClick={()=>{if(jog.current?.moved)return;playing||waiting?pause():play(track)}}>
+       <span className="deck-vinyl" aria-hidden="true"><i className="deck-vinyl-label"/><i className="deck-vinyl-dot"/></span>
+      </button>
+     </div>
+    </div>
+    <div className="deck-eq" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i}/>)}</div>
+   </div>
+   <div className="deck-marquee" aria-hidden="true">
+    <div className="deck-marquee-track">
+     {[0,1].map(copy=><span key={copy}>{freqOf(station)} FM {homeDistrict.district} · {track?track.title+' — '+track.artist:'Add music below'}{nextTrack?' · Up next: '+nextTrack.title:''} · {onDevice?'Your imported crate':'Built-in soundtrack'} · </span>)}
+    </div>
    </div>
    <div className="deck-seek">
     <time>{clock(position)}</time>
@@ -309,10 +427,36 @@ export function NeonDeck(){
      SFX <span>{sound?'On':'Off'}</span>
     </button>
    </div>
+   <div className="deck-stations">
+    <div className="deck-stations-head">
+     <span><RadioTower size={14}/>District stations</span>
+     <span>{freqOf(station)} FM · {homeDistrict.district}</span>
+    </div>
+    {/* Drag across the dial to tune; the billboards below are the
+        keyboard/touch path to the same presets. */}
+    <div className="deck-dial" aria-hidden="true"
+     onPointerDown={e=>{dialing.current=true;e.currentTarget.setPointerCapture(e.pointerId);dialTo(e)}}
+     onPointerMove={e=>{if(dialing.current)dialTo(e)}}
+     onPointerUp={()=>{dialing.current=false}} onPointerCancel={()=>{dialing.current=false}}>
+     <i className="deck-dial-needle" style={{left:'calc('+((districtDefs.findIndex(d=>d.id===station)+.5)*10)+'% - 1px)'}}/>
+    </div>
+    <div className="deck-station-row" role="group" aria-label="District stations">
+     {districtDefs.map(d=><button key={d.id} data-district={d.id} aria-pressed={d.id===station}
+       aria-label={'Tune to '+d.district+', '+freqOf(d.id)+' FM'}
+       title={d.district+' · '+d.name+(mix?' · re-sequences the shuffle':'')}
+       onClick={()=>tune(d.id)}>
+      <strong>{d.short}</strong><span>{freqOf(d.id)}</span>
+     </button>)}
+    </div>
+    <p className="deck-stations-note">{mix?'Tuning re-sequences the shuffle around the current song.':'Tuning sets the skyline; shuffle off keeps shelf order.'}</p>
+   </div>
    {error&&<p className="deck-error" role="alert">{error}</p>}
    {list&&<div className="deck-list" role="group" aria-label="Playlist">
-    {songs.map((song,i)=><button key={i} aria-current={i===at?'true':undefined} disabled={busy} onClick={()=>switchTo({at:i,songs},true)}>
-     <span>{i===at?<Disc3 size={17}/>:String(i+1).padStart(2,'0')}</span>{song.title}
+    {songs.map((song,i)=><button key={i} data-district={districtDefs[i%districtDefs.length].id}
+     aria-current={i===at?'true':undefined} disabled={busy} onClick={()=>switchTo({at:i,songs},true)}>
+     <span className="deck-bill-no">{i===at?<Disc3 size={17}/>:String(i+1).padStart(2,'0')}</span>
+     <span className="deck-bill-text"><strong>{song.title}</strong><small>{song.artist}</small></span>
+     {i===at&&<span className="deck-bill-air">On air</span>}
     </button>)}
    </div>}
    <div className="deck-files">

@@ -2,17 +2,41 @@ import type { Lesson, Track } from './types'
 import {ai} from './data/ai.ts'
 import {hardware} from './data/hardware.ts'
 import {silicon} from './data/silicon.ts'
+import {optics} from './data/optics.ts'
+import {packaging} from './data/packaging.ts'
+import {power} from './data/power.ts'
+import {robotics} from './data/robotics.ts'
+import {districtDefs,districtOrder} from './districts.ts'
 
-export const tracks:Track[]=['silicon','models','compute','infra','systems','business']
-export const names:Record<Track,string>={
- silicon:'Semiconductors',models:'AI Foundations', compute:'Chip Architecture',
- infra:'AI Infrastructure', systems:'Applied AI', business:'Industry & Markets'
-}
+/** District order comes from the registry (src/districts.ts). The first
+ * six entries are frozen: course sort, district numbering and sprite
+ * rows derive from them. New districts append. */
+export const tracks:Track[]=[...districtOrder]
+export const names=Object.fromEntries(districtDefs.map(d=>[d.id,d.name])) as Record<Track,string>
 export const rankNames=['Silicon Rookie','Circuit Scout','Chip Architect','Stack Master','Compute Legend']
 export const tiers=['Foundations','Mechanisms','Engineering','Optimization','Expert analysis']
-export const course=[...silicon,...ai,...hardware].sort((a,b)=>a.rank-b.rank||tracks.indexOf(a.track)-tracks.indexOf(b.track))
+export const course=[...silicon,...ai,...hardware,...optics,...packaging,...power,...robotics]
+ .sort((a,b)=>a.rank-b.rank||tracks.indexOf(a.track)-tracks.indexOf(b.track))
 export const lookup=Object.fromEntries(course.map(l=>[l.id,l]))
 export const getTrack=(t:Track)=>course.filter(l=>l.track===t)
+/** Economy constants. Frozen: XP/rank are derived from the save file,
+ * so changing these re-ranks every existing player. Content growth
+ * accepts drift (rank is roughly a tier), it does not rescale. */
+export const XP_PER_LESSON=50
+export const XP_PER_RANK=600
+export const XP_PER_DAILY=10
+export const DAILY_SIZE=5
+/** District completion, safe for empty (under-construction) tracks. */
+export interface DistrictProgress{total:number,passed:number,fraction:number,complete:boolean,empty:boolean}
+export function districtProgress(t:Track,passed:string[]):DistrictProgress{
+ const lessons=getTrack(t)
+ const done=lessons.filter(l=>passed.includes(l.id)).length
+ return {total:lessons.length,passed:done,
+  fraction:lessons.length?done/lessons.length:0,
+  complete:lessons.length>0&&done===lessons.length,
+  empty:lessons.length===0}
+}
+export const cityProgress=(passed:string[])=>course.length?course.filter(l=>passed.includes(l.id)).length/course.length:0
 export type Mode='lesson'|'drill'|'review'|'daily'
 export interface Session {
  mode:Mode
@@ -47,8 +71,8 @@ export function streak(user:User,today:string){
  while (user.activity[day]) {count++;day=shift(day,-1)}
  return count
 }
-export const xpOf=(u:User)=>u.passed.length*50+Object.values(u.dailies).reduce((a,b)=>a+b*10,0)
-export const rankOf=(u:User)=>Math.min(5,1+Math.floor(xpOf(u)/600))
+export const xpOf=(u:User)=>u.passed.length*XP_PER_LESSON+Object.values(u.dailies).reduce((a,b)=>a+b*XP_PER_DAILY,0)
+export const rankOf=(u:User)=>Math.min(5,1+Math.floor(xpOf(u)/XP_PER_RANK))
 export function nextLesson(u:User){
  const incomplete=course.filter(l=>!u.passed.includes(l.id))
  return incomplete.find(l=>l.id===u.reading)??incomplete[0]
@@ -66,10 +90,18 @@ export function shuffled<T>(items:T[],rand=Math.random){
  for(let i=list.length-1;i>0;i--){const j=Math.floor(rand()*(i+1)); [list[i],list[j]]=[list[j],list[i]]}
  return list
 }
+/** Tracks that can serve a daily question at this rank. Empty or
+ * partially-built districts are excluded until they have a lesson at
+ * the player's rank, so growth never produces an undefined question. */
+export const dailyEligible=(rank:number)=>tracks.filter(t=>getTrack(t).some(l=>l.rank===rank))
 export function dailyIds(day:string,rank:number){
  let seed=Number(day.replaceAll('-',''))
  function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
- return shuffled(tracks,rand).slice(0,5).map(t=>{
+ // While the new districts are empty, dailyEligible is exactly the
+ // original six in registry order, so the seeded shuffle (and every
+ // existing player's draw) is bit-for-bit unchanged. The draw only
+ // shifts once a new district gains a lesson at the player's rank.
+ return shuffled(dailyEligible(rank),rand).slice(0,DAILY_SIZE).map(t=>{
   const eligible=questionIds(getTrack(t).filter(l=>l.rank===rank))
   return eligible[Math.floor(rand()*eligible.length)]
  })

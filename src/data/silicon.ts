@@ -469,4 +469,248 @@ export const silicon: Lesson[] = [
       ['Extending the modeled life from four years to six reduces annual depreciation. What else changes automatically?', 'The modeled accounting break-even falls', 'The original cash purchase becomes cheaper', 'Demand for the hardware rises', 'A longer life spreads the same asset cost over more periods. Customers and the original cash payment are unaffected.'],
     ],
   },
+  {
+    id: 'silicon-cleanroom-particles', track: 'silicon', rank: 1,
+    title: 'Why a fab fears a speck of dust',
+    summary: 'Compare a particle with the features it can ruin, then read a cleanroom class as a particle budget.',
+    sections: [
+      ['Size is the whole problem', 'A human hair is roughly 70 micrometers across. The wires and gaps on an advanced chip are measured in tens of nanometers, about a thousand times smaller. A particle half a micrometer wide sounds like nothing in a kitchen. Landing across two neighboring lines, it can block an etch, leave a bridge of material behind, or cover a contact hole. One speck can kill the die it lands on.'],
+      ['Read the class number', 'Cleanrooms are graded by how many airborne particles of a stated size may float in each cubic meter of air. Under the ISO 14644-1 scale, a lower class number means cleaner air, and each step down cuts the allowed count roughly tenfold. An ISO 5 room allows at most 3,520 particles of 0.5 micrometers or larger per cubic meter. Ordinary room air carries millions. The class is a budget, not a promise of zero.'],
+      ['Keep the wafer in its own bubble', 'Filtered air flows downward through ceiling filters and sweeps particles toward the floor. Workers wear gowns because people shed skin and fibers constantly. Between tools, wafers travel inside sealed pods, so the air touching the wafer can be far cleaner than the room around the tool. That layering matters: the fab spends its cleanliness budget where the wafer actually sits, not on the whole building equally.'],
+    ],
+    terms: [
+      ['Cleanroom class', 'A grade for air cleanliness based on the maximum particle concentration allowed at specified particle sizes.'],
+      ['Particle', 'A tiny solid or liquid fragment that can land on a wafer and disturb a pattern or film.'],
+      ['FOUP', 'A sealed front-opening unified pod that carries wafers between tools in a controlled mini-environment.'],
+      ['Laminar flow', 'Smooth, directed airflow that carries particles away from the work surface instead of letting them swirl.'],
+    ],
+    sources: [
+      ['ISO · ISO 14644-1 cleanroom classification', 'https://www.iso.org/standard/14644-1?browse=tc'],
+      fabrication,
+    ],
+    quiz: [
+      ['Which room has cleaner air under ISO 14644-1?', 'ISO 3', 'ISO 5', 'ISO 7', 'Lower class numbers allow fewer particles per cubic meter. Each step down is roughly a tenfold reduction.'],
+      ['A 0.5 micrometer particle lands across two lines spaced 40 nanometers apart. Why is it dangerous?', 'It is more than ten times wider than the gap', 'It is smaller than the gap and falls through', 'It changes the wafer crystal orientation', 'Half a micrometer is 500 nanometers. It can bridge or block features far narrower than itself.'],
+      ['Why do wafers travel between tools inside sealed pods?', 'The pod air can stay cleaner than the room air', 'The pod prints the next layer during transit', 'The pod removes the need for air filters', 'A small sealed volume is easier to keep clean than a whole room, so the wafer sees the cleanest air where it matters.'],
+    ],
+  },
+  {
+    id: 'silicon-atomic-layer-deposition', track: 'silicon', rank: 2,
+    title: 'Grow a film one atomic layer at a time',
+    summary: 'See how self-limiting chemistry coats the inside of a deep trench evenly, and what that control costs in time.',
+    sections: [
+      ['Split the reaction in two', 'Many films on a chip are deposited from gases. In ordinary chemical vapor deposition, precursor gases flow together and react continuously, so thickness depends on flow and timing. Atomic layer deposition, or ALD, separates the chemistry. First one precursor coats every exposed surface and stops when no reactive sites remain. A purge clears the excess. Then a second gas reacts with that layer and also stops on its own.'],
+      ['Count the cycles', 'Each full cycle adds a fraction of a nanometer, often around a tenth of one. Suppose a process grows 0.1 nanometers per cycle and the target film is 5 nanometers thick. That takes 50 cycles of dose, purge, react and purge. Because each half-reaction saturates, adding extra precursor past saturation does not keep thickening the film. Thickness is set by counting cycles, which makes it unusually repeatable.'],
+      ['Pay for conformality', 'The payoff shows up in three-dimensional structures. Gas reaches the bottom of a deep, narrow trench, and the self-limiting surface chemistry coats walls and floor at nearly the same thickness. A line-of-sight coating would shadow the bottom. The cost is speed: fifty slow cycles lose to a continuous process on a flat, forgiving layer. Fabs reserve ALD for films where uniformity inside a structure decides whether the device works.'],
+    ],
+    terms: [
+      ['ALD', 'Atomic layer deposition builds a film through repeated, self-limiting surface reactions.'],
+      ['Precursor', 'A chemical delivered to the wafer that supplies atoms for the growing film.'],
+      ['Self-limiting', 'A reaction that stops once the available surface sites are consumed.'],
+      ['Conformality', 'How evenly a film coats the top, walls and bottom of a three-dimensional feature.'],
+    ],
+    sources: [
+      ['Lam Research · A look at atomic layer deposition', 'https://newsroom.lamresearch.com/Tech-Brief-A-Look-at-Atomic-Layer-Deposition-ALD'],
+      process,
+    ],
+    quiz: [
+      ['An ALD process grows 0.08 nanometers per cycle. How many cycles make a 4 nanometer film?', '50 cycles', '32 cycles', '500 cycles', 'Divide the target thickness by the growth per cycle: 4 / 0.08 = 50.'],
+      ['In an ideal ALD half-reaction, what happens if the precursor dose doubles after the surface saturates?', 'Thickness barely changes', 'The film grows twice as thick', 'The film starts etching away', 'Saturation is the point of the method. Extra precursor has no free sites to attach to and is purged away.'],
+      ['Why choose slow ALD for coating a deep narrow trench?', 'It coats walls and bottom at similar thickness', 'It needs no precursor gases', 'It deposits metal without any surface reaction', 'Self-limiting chemistry reaches every exposed surface, avoiding the shadowing that thins line-of-sight coatings at the bottom.'],
+    ],
+  },
+  {
+    id: 'silicon-backside-power', track: 'silicon', rank: 3,
+    title: 'Move power to the back of the wafer',
+    summary: 'Trace the voltage lost in frontside power wiring and see what changes when power arrives from behind.',
+    sections: [
+      ['Power and signals fight for the same streets', 'Transistors sit at the front of the wafer, and traditionally both signal wires and power wires stack above them. Power delivery needs wide, low-resistance metal because it carries the whole chip current. Signals need dense, fine wiring. As cells shrink, the two networks compete for the same layers, and power lines thread through a tall stack of thin wires and vias to reach each transistor.'],
+      ['Price the voltage drop', 'Resistance in that path steals voltage: drop equals current times resistance. Suppose a block draws 2 amps through an effective 0.05 ohms of power wiring. The transistors see 0.10 volts less than the supply pin delivers. On a 0.8 volt supply that is an eighth of the budget gone before any switching happens. Halving the path resistance returns 50 millivolts, which can buy speed or lower supply voltage.'],
+      ['Deliver from behind', 'A backside power delivery network moves the power grid to the rear of the wafer. After frontside processing, the wafer is thinned and connections are formed through the silicon to buried power rails near the transistors. Backside metal can be wider and less resistive, and the frontside layers are freed for signals. The trade is integration risk: thinning a finished wafer, aligning backside features to frontside cells, and testing a die whose power now arrives from underneath.'],
+    ],
+    terms: [
+      ['IR drop', 'Voltage lost across a resistance carrying current, from V = I × R.'],
+      ['BSPDN', 'A backside power delivery network that routes supply power through the rear of the wafer.'],
+      ['Buried power rail', 'A metal line embedded below the transistors that carries supply voltage along a row of cells.'],
+      ['Wafer thinning', 'Grinding or etching away most of the substrate so backside connections can reach the devices.'],
+    ],
+    sources: [
+      ['imec · Front and backside wafer connectivity', 'https://www.imec-int.com/en/articles/path-high-density-front-and-backside-wafer-connectivity'],
+      gaa,
+    ],
+    quiz: [
+      ['A block draws 3 amps through 0.04 ohms of power wiring. How much voltage is lost?', '0.12 volts', '0.04 volts', '1.2 volts', 'Multiply current by resistance: 3 × 0.04 = 0.12 volts.'],
+      ['Why does wider backside metal reduce IR drop?', 'Wider conductors have lower resistance', 'Wider metal raises the supply voltage', 'Wider metal stops transistors drawing current', 'For the same material and length, a larger cross-section lowers resistance, so less voltage is lost at a given current.'],
+      ['What new manufacturing risk does backside power introduce?', 'Thinning and aligning to a finished frontside', 'Transistors must be built twice', 'Signal wires move into the substrate', 'The wafer is thinned after frontside processing, and backside vias must land accurately on structures made earlier.'],
+    ],
+  },
+  {
+    id: 'silicon-euv-layer-economics', track: 'silicon', rank: 4,
+    title: 'Price an EUV layer, not a scanner',
+    summary: 'Compare one expensive exposure against several cheaper passes by costing the finished patterning layer.',
+    sections: [
+      ['The unit is a finished layer', 'A scanner price tag tells you little by itself. What a fab buys is a patterned layer on a wafer. The cost of that layer spreads the tool purchase, service contract and consumables over every wafer the tool exposes in its life, then adds the mask cost shared across its uses, plus the resist, etch and inspection steps tied to that exposure. Throughput and uptime sit in the denominator, so a fast tool that is often down can lose to a slower reliable one.'],
+      ['Count the passes you replace', 'The alternative to one EUV exposure is often multi-patterning: splitting a dense pattern across several exposures with a cheaper scanner, each with its own mask and process steps. Take a hypothetical layer. One EUV pass costs $160 all-in per wafer. A cheaper pass costs $55, but its tied etch and metrology add $20, so each pass really costs $75. Three passes total $225 and EUV wins by $65. If the pattern splits into only two passes, the cheaper route totals $150 and wins instead.'],
+      ['Yield and cycle time break ties', 'Each extra pass is another chance to misalign or add a defect, and another loop through the fab that delays every wafer behind it. When the direct costs land close, those second-order terms decide. That is why adoption differs by layer: the densest layers, where one exposure replaces the most passes, justify EUV first, while looser layers stay on cheaper tools long after EUV exists in the same fab.'],
+    ],
+    terms: [
+      ['Cost per layer', 'The full cost of patterning one layer on one wafer, including tool ownership, mask share and tied process steps.'],
+      ['Multi-patterning', 'Splitting one dense pattern across several exposures and masks to print features a single pass cannot resolve.'],
+      ['Uptime', 'The share of time a tool is available and producing, which spreads its fixed costs over more wafers.'],
+      ['Mask amortization', 'Spreading a mask purchase price over the number of wafers it is used to print.'],
+    ],
+    sources: [
+      ['ASML · High NA optics and stages', 'https://www.asml.com/en/company/stories/2024/5-things-high-na-euv'],
+      fabrication,
+    ],
+    quiz: [
+      ['One EUV pass costs $160 per wafer. A cheaper route needs passes at $75 all-in each. At how many passes does EUV start winning?', 'Three passes', 'Two passes', 'One pass', 'Two passes cost $150, still below $160. Three cost $225, so EUV wins once it replaces three passes.'],
+      ['A scanner costs the same but its uptime falls from 90% to 60%. What happens to ownership cost per exposed wafer?', 'It rises by half', 'It falls by a third', 'It stays fixed', 'The same fixed cost spreads over two thirds as many wafers, so cost per wafer scales by 90/60, a 50% increase.'],
+      ['Two routes tie on direct layer cost. Which factor can still favor the single exposure?', 'Fewer alignment and defect opportunities', 'A higher scanner purchase price', 'More masks to maintain', 'Extra passes add overlay risk, defect chances and cycle time even when their direct costs match.'],
+    ],
+  },
+  {
+    id: 'silicon-yield-learning-curve', track: 'silicon', rank: 5,
+    title: 'Read a yield learning curve',
+    summary: 'Follow defect density as a new process ramps and separate real learning from noise and excursions.',
+    sections: [
+      ['Yield is a moving target', 'A new process rarely starts at its mature yield. Early wafers expose problems the design team never saw: a film that peels at one temperature, a pattern that collapses at one pitch, a tool that drifts. Engineers find a cause, fix it, and defect density falls. Plotted over time or cumulative wafers, that decline is the learning curve, and its slope decides when a product can ship in volume at a sane cost.'],
+      ['Halving defects buys less each time', 'Use the random-defect model on a 2 square centimeter die. At a fatal defect density of 0.4 per square centimeter, yield is about 45%. Halve density to 0.2 and yield rises to about 67%. Halve again to 0.1 and yield reaches about 82%. Each halving is as hard as the last, but the yield gain shrinks. Late in a ramp, the remaining losses are often systematic, tied to specific patterns or marginal timing, and they yield to design fixes rather than cleaner tools.'],
+      ['Tell learning from an excursion', 'A single bad week does not break a learning curve. An excursion is a sudden, assignable event: a contaminated chemical lot, a miscalibrated tool, a maintenance error. It spikes defects, gets contained, and the trend resumes. Real trouble looks different: density stops falling while volume rises, or each fix reveals an equally large new failure mode. Compare defect density, not raw yield, when die sizes differ, or a smaller die will fake faster learning.'],
+    ],
+    terms: [
+      ['Learning curve', 'The decline in defect density or cost as cumulative production experience grows.'],
+      ['Excursion', 'A sudden, assignable spike in defects from a specific cause, distinct from the underlying trend.'],
+      ['Ramp', 'The period of rising production volume while yield and capacity climb toward mature levels.'],
+      ['Systematic defect', 'A failure tied to a specific design pattern or process condition rather than random particles.'],
+    ],
+    sources: [metrology, costModel],
+    quiz: [
+      ['A 2 cm² die has fatal defect density 0.2 per cm². What yield does the Poisson model predict?', 'About 67%', 'About 45%', 'About 82%', 'Expected defects are 0.4 per die. exp(−0.4) is about 0.67.'],
+      ['Defect density halves twice, from 0.4 to 0.1 per cm², on the same die. What happens to yield gains?', 'Each halving adds fewer yield points', 'Each halving adds the same yield points', 'Yield doubles each time', 'Yield moves roughly 45% to 67% to 82%. Equal relative defect cuts buy shrinking absolute gains.'],
+      ['Yield drops sharply for one week after a chemical lot change, then recovers. What is this most likely?', 'An excursion', 'The end of process learning', 'A systematic design defect', 'A sudden assignable cause with recovery fits an excursion. A broken learning trend stays down.'],
+    ],
+  },
+  {
+    id: 'business-capex-cycle', track: 'business', rank: 1,
+    title: 'Why chip capacity arrives all at once',
+    summary: 'Follow the lag from equipment order to saleable wafers and see how it turns shortages into gluts.',
+    sections: [
+      ['Capacity is ordered years early', 'A fab cannot be switched on like a laptop. The building, cleanroom and tools take years to order, install and qualify before the first saleable wafer ships. So the capacity that serves this year of demand was decided by forecasts made long ago. Equipment makers see the orders first, which is why their revenue leads wafer output: a scanner sale today is capacity that exists only after installation and process qualification.'],
+      ['Everyone reads the same signal', 'Imagine demand of 100,000 wafers a month, exactly matched by existing capacity, and a shortage sends prices up. Three manufacturers each approve a fab adding 20,000 wafers a month. Each plan looks reasonable alone. But the fabs arrive in the same year, when demand has grown only to 115,000. Supply is now 160,000 against demand of 115,000. The shortage flipped to a glut without anyone making an arithmetic error.'],
+      ['The cycle punishes both directions', 'In the glut, prices fall and the newest fabs run half empty while their depreciation runs at full speed. Companies slash equipment orders, which starves the next expansion. When demand recovers, capacity is short again and the loop repeats. Long lead times plus shared signals make this oscillation structural. To judge where the industry sits, compare capacity already under construction against demand growth, not against today shortage.'],
+    ],
+    terms: [
+      ['Capex cycle', 'The recurring swing between capacity shortages and gluts driven by long investment lead times.'],
+      ['Lead time', 'The delay between ordering equipment or capacity and having it produce saleable output.'],
+      ['Qualification', 'Proving a new fab or tool meets yield and reliability requirements before volume production.'],
+      ['Glut', 'Supply well above demand, pressuring prices and utilization.'],
+    ],
+    sources: [
+      ['SEMI · 300mm fab equipment spending outlook', 'https://www.semi.org/en/semi-press-release/semi-projects-double-digit-growth-in-global-300mm-fab-equipment-spending-for-2026-and-2027'],
+      tsmc,
+    ],
+    quiz: [
+      ['Capacity is 100,000 wafers a month. Three new fabs add 20,000 each while demand grows to 115,000. What is the surplus?', '45,000 wafers a month', '15,000 wafers a month', '60,000 wafers a month', 'Supply reaches 160,000. Subtract demand of 115,000 to get a 45,000 surplus.'],
+      ['Why do equipment makers feel a capacity expansion before chip buyers do?', 'Tools are ordered and installed before wafers ship', 'Equipment is sold after chips are delivered', 'Buyers order chips years before tools', 'Scanner and tool orders precede installation, qualification and only then saleable output.'],
+      ['Prices are high today and every rival is building. What comparison best tests for a coming glut?', 'Capacity under construction versus demand growth', 'Today price versus last year price', 'One company order book versus its revenue', 'The risk is total arriving supply against future demand, not the current shortage signal everyone already sees.'],
+    ],
+  },
+  {
+    id: 'business-foundry-pricing-power', track: 'business', rank: 2,
+    title: 'How a foundry prices a wafer',
+    summary: 'Separate the cost of making a wafer from the price a customer will pay when alternatives are scarce.',
+    sections: [
+      ['Price is not cost plus a markup', 'A wafer price reflects what the capacity is worth to the buyer, not just what it cost to run. The same fab can charge far more for a leading-edge wafer than a mature one, because fewer factories can make it and the customer product earns more per die. Suppose a wafer sells for $15,000 and yields 500 good dies. That is $30 of wafer cost inside each chip, a number the customer compares against the chip selling price, not against the foundry electricity bill.'],
+      ['Switching is slow, so pricing power lasts', 'Moving a design to another foundry is not like changing office suppliers. The design is built on one foundry process rules and libraries, and requalifying elsewhere can take many months with real yield risk. That lock-in gives the incumbent room to raise prices, especially when its capacity is fully booked and the customer alternative is missing a product launch. Pricing power fades when rival capacity sits idle and customers can credibly threaten to move the next design.'],
+      ['Contracts trade price for certainty', 'Much leading-edge capacity is sold under long-term agreements rather than spot auctions. Customers may prepay or accept take-or-pay terms, owing money whether or not they use the wafers, in exchange for guaranteed slots. The foundry trades some upside pricing for demand visibility that justifies building the fab. When you read about a price increase, ask which wafers it covers: new contracts, renewals, or the small share sold at spot.'],
+    ],
+    terms: [
+      ['Pricing power', 'The ability to raise prices without losing so much volume that profit falls.'],
+      ['Take-or-pay', 'A contract term obliging the buyer to pay for capacity whether or not it is used.'],
+      ['Switching cost', 'The time, expense and risk of moving a design to a different manufacturer.'],
+      ['Spot price', 'The price for capacity bought for near-term delivery outside a long-term agreement.'],
+    ],
+    sources: [tsmc, nvidia],
+    quiz: [
+      ['A $15,000 wafer yields 500 good dies. Wafer price rises 10%. What is wafer cost per good die now?', '$33', '$30', '$36', 'The new wafer price is $16,500. Divided by 500 good dies, that is $33 per die.'],
+      ['Why can a fully booked foundry raise prices more easily than one with idle capacity?', 'Customers face slow, risky switching and no spare slots elsewhere', 'Its electricity costs automatically rise', 'Contracts forbid customers from designing new chips', 'Lock-in plus scarcity removes the customer credible alternative, which is where pricing power comes from.'],
+      ['What does a customer get in exchange for take-or-pay terms?', 'Guaranteed capacity slots', 'Ownership of the fab', 'A promise prices never change', 'The buyer accepts payment risk to secure scarce capacity; the foundry gets demand visibility.'],
+    ],
+  },
+  {
+    id: 'business-fab-subsidies', track: 'business', rank: 3,
+    title: 'Subsidies move fabs, not physics',
+    summary: 'Work out what a government grant can and cannot fix in the economics of a new fab location.',
+    sections: [
+      ['Grants attack the construction bill', 'Governments subsidize fabs to pull capacity inside their borders for supply security and jobs. The money usually targets capital spending: grants, loans or tax credits tied to building and equipping the plant. In the first US CHIPS funding opportunity, direct funding was generally expected to cover about 5 to 15 percent of project capital expenditure. That is real money on a plant costing tens of billions, and it can tip a location decision between two otherwise similar sites.'],
+      ['Spread the grant over wafers', 'Put the subsidy in per-wafer terms. A $1 billion grant for a fab running 50,000 wafers a month over ten years spreads across 6 million wafers, about $167 per wafer. If the location carries a lasting operating disadvantage, say $500 per wafer in energy, labor and supplier distance, the grant covers only a third of it and the gap reopens when the money ends. Subsidies change the starting line; operating costs decide the race.'],
+      ['Conditions come attached', 'Awards typically arrive in milestones as construction and production targets are met, with clawbacks if commitments are missed, plus conditions on expansion in rival countries, workforce plans or profit sharing. The fab also needs an ecosystem money cannot instantly buy: chemical and gas suppliers, maintenance engineers, reliable power and water, and customers willing to qualify the site. Judge a subsidy by whether the fab still makes sense the year after the last check.'],
+    ],
+    terms: [
+      ['Subsidy', 'Government financial support, such as a grant, loan or tax credit, meant to influence where or whether investment happens.'],
+      ['Clawback', 'A requirement to repay support if the recipient misses agreed conditions.'],
+      ['Milestone payment', 'Funding released in stages as verified project targets are reached.'],
+      ['Ecosystem', 'The surrounding suppliers, workforce, utilities and services a fab depends on daily.'],
+    ],
+    sources: [
+      ['NIST · CHIPS for America fact sheet', 'https://www.nist.gov/document/chips-application-process-and-evaluation-fact-sheet'],
+      tsmc,
+    ],
+    quiz: [
+      ['A $1 billion grant supports 50,000 wafers a month for ten years. Roughly how much is that per wafer?', 'About $167', 'About $1,667', 'About $17', 'Ten years at 600,000 wafers a year is 6 million wafers. One billion divided by 6 million is about $167.'],
+      ['Why might a subsidized fab still lose money after opening?', 'Operating disadvantages can outlast the one-time grant', 'Grants must be spent on advertising', 'Subsidies raise the wafer selling price', 'A capital grant does not fix recurring energy, labor, yield or supplier costs.'],
+      ['What does a clawback clause do?', 'Requires repayment if commitments are missed', 'Raises the grant automatically each year', 'Lets the company skip construction milestones', 'Clawbacks protect the public money by tying it to delivered construction and production.'],
+    ],
+  },
+  {
+    id: 'business-export-controls', track: 'business', rank: 4,
+    title: 'Export controls redraw the market',
+    summary: 'See how licensing thresholds split one product line into served, redesigned and unreachable demand.',
+    sections: [
+      ['Controls draw lines through products', 'Export controls restrict which chips, tools or technology can be sold to which destinations and end users, usually through performance thresholds and license requirements. A single product family can split in three: versions that ship freely, versions that need a license that may or may not come, and demand that is simply unreachable. The line is drawn on measurable specs, so engineers and lawyers end up reading the same datasheet.'],
+      ['Measure revenue actually at risk', 'Headline exposure overstates the hit. Suppose 20 percent of a company revenue comes from a restricted region. If half of that demand can be served by compliant redesigned products or approved licenses, the revenue truly at risk is about 10 percent, before counting customers elsewhere who buy more. The redesign path has its own costs: engineering time, a second product to qualify and support, and performance headroom deliberately left unused.'],
+      ['Substitution cuts both ways', 'Controls also change rivals incentives. Buyers who cannot get the restricted product fund domestic alternatives and design around the controlled input, which can permanently shrink the market the control was meant to fence. Meanwhile the controlled supplier loses scale and the field feedback that comes with it. Judging a control means tracking three numbers over time: denied sales, compliant substitute sales, and how fast the substitute ecosystem improves.'],
+    ],
+    terms: [
+      ['Export control', 'A government restriction on selling specified goods or technology to specified destinations or users.'],
+      ['License requirement', 'A rule that a sale needs government approval before it can proceed.'],
+      ['Compliant variant', 'A redesigned product kept below a control threshold so it can be sold without the restricted approval.'],
+      ['End user', 'The party that ultimately uses the product, whose identity can trigger controls regardless of the shipping route.'],
+    ],
+    sources: [
+      ['Federal Register · Addressing remote access to advanced semiconductors', 'https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors'],
+      nvidia,
+    ],
+    quiz: [
+      ['A region is 20% of revenue. Half its demand can be served compliantly. What revenue share is at risk before offsets?', 'About 10%', 'About 20%', 'About 40%', 'Only the unservable half of the 20% is at risk, which is 10% of total revenue.'],
+      ['Why do control thresholds end up in engineering discussions?', 'Product specs determine which side of the line a chip falls on', 'Engineers issue the export licenses', 'Thresholds set the chip selling price', 'Measurable performance decides licensing, so design choices carry legal consequences.'],
+      ['Which long-term effect can shrink the controlled supplier market permanently?', 'Restricted buyers fund domestic substitutes', 'Licenses become faster to obtain', 'Compliant variants gain performance headroom', 'Substitution builds an alternative ecosystem that may not return even if rules loosen.'],
+    ],
+  },
+  {
+    id: 'business-chip-mergers', track: 'business', rank: 5,
+    title: 'When chipmakers merge, what combines?',
+    summary: 'Test a merger story against fab loading, customer conflicts and concentration math.',
+    sections: [
+      ['Name the synergy precisely', 'Merger announcements promise synergies, but each kind behaves differently. Cost synergies remove duplication: one sales team, combined purchasing, fuller fabs. Revenue synergies claim each side will sell the other products, which depends on customers cooperating. In chips, fab loading is concrete: two half-empty plants making compatible products can consolidate volume, spreading fixed costs over more wafers. Two plants on incompatible processes cannot, however good the slide looks.'],
+      ['Customers may be the cost', 'A merger can also destroy value through the customer list. Buyers who deliberately split orders between the two companies to keep a second source now face one supplier, and some will qualify a rival instead. If the acquirer also competes with its target customers, those customers may leave before the deal closes. Count retained revenue, not just combined revenue, when testing the story.'],
+      ['Run the concentration math', 'Regulators look at how much a merger concentrates a defined market. One measure, the Herfindahl-Hirschman Index, sums the squares of market shares. If firms with 30 percent and 20 percent shares merge, the index rises by 2 × 30 × 20 = 1,200 points, a large jump that invites scrutiny and possibly required divestitures. The relevant market definition does heavy lifting: the same deal looks different in all semiconductors versus one narrow product category where the two firms are the only qualified suppliers.'],
+    ],
+    terms: [
+      ['Synergy', 'Value the combined company expects beyond what the two firms would create separately.'],
+      ['Second source', 'An alternative qualified supplier a buyer keeps to reduce dependence on one vendor.'],
+      ['HHI', 'The Herfindahl-Hirschman Index sums squared market shares to measure concentration.'],
+      ['Divestiture', 'Selling part of a business, sometimes required by regulators to preserve competition after a merger.'],
+    ],
+    sources: [
+      ['FTC and DOJ · Draft merger guidelines', 'https://www.ftc.gov/system/files/ftc_gov/pdf/p859910draftmergerguidelines2023.pdf'],
+      micron,
+    ],
+    quiz: [
+      ['Firms with 30% and 20% shares merge. By how much does HHI rise?', '1,200 points', '500 points', '2,500 points', 'The increase is 2 × 30 × 20 = 1,200, the cross term created by combining the shares.'],
+      ['Which synergy is most concrete in a chip merger?', 'Consolidating volume into compatible fabs to raise loading', 'Each side selling the other products to unwilling customers', 'A combined logo attracting new buyers', 'Fab loading spreads fixed costs measurably, provided the processes are actually compatible.'],
+      ['Why might combined revenue overstate the merged company sales?', 'Second-source customers may qualify a rival instead', 'Regulators set the merged company prices', 'Fabs stop depreciating after a merger', 'Buyers who split orders on purpose lose their alternative and may move volume away.'],
+    ],
+  },
 ]

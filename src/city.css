@@ -67,7 +67,7 @@ body main.container:has(.city){width:100%;min-height:0;margin:0;padding:0;animat
 .district:focus-visible{outline:none}
 .district:focus-visible .sign{box-shadow:inset 0 0 0 3px white}
 .district:focus-visible .beacon{outline:3px solid white;outline-offset:6px}
-.guide-drone{position:absolute;pointer-events:none;z-index:2;width:clamp(54px,5.1vw,85px);transform:translate(-132%,-76%);filter:drop-shadow(0 5px 8px #090420b3)}
+.guide-drone{position:absolute;pointer-events:none;z-index:2;width:clamp(46px,4.2vw,66px);transform:translate(-148%,-82%);filter:drop-shadow(0 5px 8px #090420b3)}
 .guide-drone img{display:block;width:100%;height:auto}
 .airspace{overflow:hidden}
 .airspace svg{width:100%;height:100%;position:absolute;inset:0}
@@ -318,4 +318,233 @@ body:not(:has(.city)) .lesson-row:hover img{filter:drop-shadow(0 0 9px #7578fd70
 @media(max-height:600px) and (max-width:759px){
  .mini{display:none}
  .mission .brief{min-height:36px}
+}
+
+/* =====================================================================
+   Phase 2 — flagship living Neon City (CITY HOME)
+   Appended overrides: city.css loads before terminal.css/scene.css, so
+   every rule here is scoped under .city to win on specificity. Solid
+   pixel-neon signage only: no glassmorphism, no generic gradients —
+   color comes from each district's registry palette (--d-* vars).
+   ===================================================================== */
+/* Folded in from scene.css (Phase 4 may delete the duplicate there):
+   the header transit line joins the shell, so the city gives the
+   height back instead of scrolling. */
+.city{height:calc(100svh - var(--nav-h) - var(--transit-h,34px) - 1px);--dock:clamp(150px,19vh,184px)}
+@media(max-width:759px){
+ .city{height:calc(100svh - var(--nav-h) - var(--transit-h,30px) - 66px - env(safe-area-inset-bottom))}
+}
+
+/* ---------- HUDs: solid sign plates, not glass ---------- */
+.city .hud{background:#0a0718;backdrop-filter:none;border:1px solid #6a5491;
+ border-left:4px solid var(--mint);border-radius:2px 10px;box-shadow:4px 4px 0 #03010f99}
+.city .daily-hud{border-left-color:var(--amber)}
+.city .hud:hover,.city .hud:focus-visible{background:#120c2a;transform:translate(-1px,-2px);
+ box-shadow:5px 6px 0 #03010f99}
+.city .level-bar{background:#332a52}
+.city .level-bar i{background:var(--mint)}
+.city .telemetry{background:#0a0718;backdrop-filter:none;border-radius:2px 12px;
+ box-shadow:5px 5px 0 #03010faa}
+.city .map-zoom,.city .sky-toggle,.city .city-resume{background:#0a0718;border-radius:2px 8px;
+ box-shadow:3px 3px 0 #03010f99}
+.city .mini.radar{border-radius:2px 10px;box-shadow:4px 4px 0 #03010f99}
+
+/* ---------- Neon City rooftop sign ---------- */
+.city .city-sign{position:absolute;z-index:3;top:14px;left:50%;transform:translateX(-50%);
+ display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;
+ padding:9px 22px 8px;background:#07051aE6;border:1px solid #574a85;border-top:3px solid #ff8fd0;
+ clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+ box-shadow:0 0 26px #b98cff33}
+.city .city-sign strong{font:700 clamp(19px,2vw,27px)/1 Space,sans-serif;letter-spacing:.14em;
+ color:#ffe9f6;text-shadow:0 0 6px #ff8fd0,0 0 18px #ff4fa3aa,2px 2px 0 #3d0f4d}
+.city .city-sign strong em{font-style:normal;color:#aef3ff;
+ text-shadow:0 0 6px #3ae2ff,0 0 18px #3ae2ff99,2px 2px 0 #0b2c4d}
+.city .city-sign-meter{display:flex;gap:3px;width:100%}
+.city .city-sign-meter i{flex:1;height:5px;background:#2c2350;overflow:hidden}
+.city .city-sign-meter i b{display:block;height:100%;background:var(--d-neon);
+ box-shadow:0 0 7px var(--d-neon);transition:width .8s ease}
+.city .city-sign-meter i.is-empty{background:repeating-linear-gradient(-45deg,#2c2350 0 4px,#1a1436 4px 8px)}
+.city .city-sign-sub{display:flex;align-items:center;gap:6px;color:#cfc6e8;
+ font:500 10.5px Plex,monospace;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}
+.city .city-sign-sub svg{color:#ffb95e}
+.city .city-sign-keys{color:#7d709f;font:500 9.5px Plex,monospace;letter-spacing:.09em;
+ text-transform:uppercase;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+ .motion .city .city-sign strong em{animation:sign-flicker 9s steps(1) infinite}
+}
+@keyframes sign-flicker{0%,91%,94%,100%{opacity:1}92%,93%{opacity:.35}}
+
+/* ---------- district glow + street fog (ambient haze) ---------- */
+.city .district-glow{position:absolute;width:min(46vw,520px);aspect-ratio:1;z-index:0;
+ transform:translate(-50%,-50%);pointer-events:none;mix-blend-mode:screen;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--light) 34%,transparent),transparent 72%);
+ transition:left .85s cubic-bezier(.2,.8,.2,1),top .8s cubic-bezier(.15,.65,.28,1),opacity 1s}
+.city .city-fog{position:absolute;left:-6%;right:-6%;bottom:-30px;height:130px;z-index:1;
+ pointer-events:none;opacity:.5;mix-blend-mode:screen;
+ background:
+  radial-gradient(ellipse 42% 90% at 22% 100%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),
+  radial-gradient(ellipse 38% 80% at 58% 100%,#8f7bff1f,transparent 70%),
+  radial-gradient(ellipse 34% 85% at 86% 100%,#ff8fd014,transparent 70%)}
+@media(prefers-reduced-motion:no-preference){
+ .motion .city .city-fog{animation:fog-drift 26s ease-in-out infinite alternate}
+}
+@keyframes fog-drift{from{transform:translateX(-2.2%)}to{transform:translateX(2.2%)}}
+
+/* ---------- district sites: sign plate + lesson-tower skyline ---------- */
+.city .district{--lift:clamp(18px,3.4vh,38px)}
+.city .district.is-flipped{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 10px))}
+.city .district.is-flipped .stem{margin-top:0;margin-bottom:2px}
+.city .sign{flex-direction:column;align-items:stretch;gap:7px;min-width:188px;max-width:220px;
+ padding:9px 12px 10px;background:var(--d-neon);border-radius:2px 10px;clip-path:none}
+.city .sign:before{background:#0a0718;clip-path:none;border-radius:1px 9px}
+.city .sign-top{display:flex;align-items:center;gap:9px}
+.city .sign-name{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:clamp(15px,1.15vw,18px)}
+.city .sign-name small{font:500 8px Plex,monospace;letter-spacing:.04em;text-transform:uppercase;
+ color:var(--d-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.city .sigil{color:var(--d-light)}
+.city .sign-count{display:flex;align-items:center;gap:4px;margin-left:auto;padding-left:8px;white-space:nowrap;font:600 13px Plex,monospace;color:var(--d-light)}
+.city .sign-count small{font-size:10.5px;color:#a99cc9}
+.city .sign-count.is-soon{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#ffd9a0}
+.city .sign-count.is-done{color:#0a0718;background:var(--d-light);padding:2px 5px;border-radius:2px}
+/* One tower per lesson: dark until passed, then windows light in the
+   district color; the next lesson carries a blinking beacon. */
+.city .cluster{display:flex;align-items:flex-end;gap:3px;height:26px;
+ border-bottom:2px solid color-mix(in srgb,var(--d-neon) 55%,transparent)}
+.city .cluster .tower{flex:1;min-width:5px;position:relative;background:#1d1738;
+ border-top:2px solid #453a6e}
+.city .cluster .tower.lit{background:color-mix(in srgb,var(--d-deep) 55%,#000);
+ border-top-color:var(--d-light);
+ background-image:repeating-conic-gradient(color-mix(in srgb,var(--d-window) 85%,transparent) 0 25%,transparent 0 50%);
+ background-size:7px 8px;box-shadow:0 0 8px color-mix(in srgb,var(--d-neon) 45%,transparent)}
+.city .cluster .tower.is-next{border-top-color:var(--d-light)}
+.city .cluster .tower.is-next:before{content:"";position:absolute;left:50%;top:-9px;width:5px;height:5px;
+ margin-left:-2.5px;background:#fff;box-shadow:0 0 8px var(--d-neon)}
+.city .cluster .tower.scaffold{background:repeating-linear-gradient(0deg,transparent 0 5px,#ffbc5955 5px 6px);
+ border:1px dashed #ffbc5988;border-bottom:none}
+@media(prefers-reduced-motion:no-preference){
+ .motion .city .cluster .tower.is-next:before{animation:sq-blink 1.6s ease-in-out infinite}
+}
+/* Landmark / crane rising behind the sign plate. */
+.city .pin-landmark{position:absolute;right:-16px;bottom:calc(100% - 14px);width:52px;height:64px;
+ z-index:-1;pointer-events:none;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--d-neon) 40%,transparent))}
+.city .pin-landmark .sq-landmark,.city .pin-landmark .sq-construction{height:100%}
+.city .pin-landmark svg{height:100%;max-width:none}
+.city .pin-landmark .sq-landmark-name,.city .pin-landmark .sq-construction-sign{display:none}
+.city .pin-landmark .sq-scaffold{opacity:.4}
+.city .district.is-complete .pin-landmark{filter:drop-shadow(0 0 14px var(--d-neon))}
+.city .district.is-empty .sign{background:repeating-linear-gradient(-45deg,#ffbc59 0 9px,#171006 9px 18px)}
+.city .district.is-empty .beacon{border-color:#ffbc59;box-shadow:0 0 9px #ffbc59}
+.city .district.is-empty .beacon i{background:#ffbc59}
+.city .district.is-empty .stem{background:#ffbc59;box-shadow:0 0 5px #ffbc59}
+.city .district.selected{z-index:3}
+.city .district.selected .sign{background:var(--d-light);color:#120b24}
+.city .district.selected .sign:before{background:#fff3}
+.city .district.selected .sign-name small{color:#3a2456}
+.city .district.selected .cluster{border-bottom-color:#120b2455}
+.city .district.selected .cluster .tower{background:#120b2433;border-top-color:#120b2466}
+.city .district.selected .cluster .tower.lit{background-color:#120b24;border-top-color:#120b24;
+ background-image:repeating-conic-gradient(#fff8e699 0 25%,transparent 0 50%);box-shadow:none}
+.city .district.selected .cluster .tower.scaffold{background:repeating-linear-gradient(0deg,transparent 0 5px,#120b2455 5px 6px);
+ border-color:#120b2488}
+.city .district.selected .sign-count{color:#120b24}
+.city .district.selected .sign-count small{color:#3a2456}
+.city .district.selected .sign-count.is-done{background:#120b24;color:var(--d-light)}
+.city .district:is(:hover,:focus-visible) .sign{background:var(--d-light)}
+.city .district.off-edge:not(:focus-visible) .sign{opacity:0;pointer-events:none}
+/* Pin placement for ten districts: nudge the new bottom row clear of
+   the original six signs (coordinates themselves live in the registry). */
+.city .d-power{margin-left:-14px}
+.city .d-packaging{margin-left:8px}
+.city .d-robotics{margin-left:6px}
+.city .d-optics{margin-left:10px}
+
+/* ---------- mission dock: street-level district scene ---------- */
+.city section.mission{background:#07051a;border-top:2px solid color-mix(in srgb,var(--accent) 55%,transparent);
+ padding-top:12px;padding-bottom:12px}
+.city .mission .sq-scene-backdrop{z-index:0}
+.city .mission:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(90deg,#07051ad9 0%,#07051a8c 42%,transparent 78%)}
+.city .mission:after{display:none}
+.city .runner{z-index:1}
+.city .mission-controls{position:relative;z-index:2}
+.city .brief h2,.city .brief p{text-shadow:0 2px 10px #03010f}
+.city .brief p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.city .brief-count{margin-left:auto;padding:2px 8px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);
+ color:var(--accent);background:#07051acc;white-space:nowrap}
+.city .district-name{flex-wrap:wrap}
+/* Lesson route stops: the district skyline again, clickable. */
+.city .route-stops{display:flex;align-items:flex-end;gap:4px;margin-top:8px;max-width:520px}
+.city .route-stop{flex:1;max-width:34px;min-width:12px;position:relative;display:block;
+ background:#1d1738cc;border-top:2px solid #574a85;transition:transform .18s,border-color .18s}
+.city .route-stop i{position:absolute;inset:3px 3px 2px;
+ background-image:repeating-conic-gradient(color-mix(in srgb,var(--d-window) 9%,transparent) 0 25%,transparent 0 50%);
+ background-size:7px 8px}
+.city .route-stop.lit{background:color-mix(in srgb,var(--d-deep) 60%,#000);border-top-color:var(--d-light)}
+.city .route-stop.lit i{background-image:repeating-conic-gradient(color-mix(in srgb,var(--d-window) 88%,transparent) 0 25%,transparent 0 50%);
+ filter:drop-shadow(0 0 4px color-mix(in srgb,var(--d-neon) 60%,transparent))}
+.city .route-stop.is-next{border-top-color:#fff}
+.city .route-stop.is-next:before{content:"";position:absolute;left:50%;top:-10px;width:6px;height:6px;
+ margin-left:-3px;background:#fff;box-shadow:0 0 9px var(--d-neon)}
+.city .route-stop:is(:hover,:focus-visible){transform:translateY(-4px);border-top-color:var(--d-light);
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--d-neon) 65%,transparent),0 8px 18px #000a;z-index:2}
+@media(prefers-reduced-motion:no-preference){
+ .motion .city .route-stop.is-next:before{animation:sq-blink 1.6s ease-in-out infinite}
+}
+/* Objectives become a stacked street-sign column beside the billboard. */
+@media(min-width:1100px){
+ .city .objectives{flex-direction:column;align-items:stretch}
+ .city .objectives .btn{justify-content:center;white-space:nowrap}
+}
+.city .btn.primary{background:var(--accent);border:1px solid #ffffff88;
+ box-shadow:4px 4px 0 #03010f99}
+.city .btn.primary:hover{filter:brightness(1.12);transform:translate(-1px,-2px);
+ box-shadow:5px 6px 0 #03010f99}
+.city .btn.secondary{background:#0d0a24;box-shadow:4px 4px 0 #03010f80}
+
+/* ---------- rotating street billboard ---------- */
+.city .city-billboard{position:relative;flex:0 0 302px;align-self:center}
+.city .city-billboard .sq-billboard{background:#0a0718;border-radius:2px 12px;
+ padding:12px 16px 11px;box-shadow:5px 5px 0 #03010faa,0 0 24px color-mix(in srgb,var(--d-neon) 20%,transparent)}
+.city .city-billboard .sq-billboard strong{font-size:17px;margin-bottom:3px;
+ display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.city .city-billboard .sq-billboard span{-webkit-line-clamp:2;font-size:12.5px}
+.city .billboard-dots{display:flex;gap:6px;justify-content:center;margin-top:28px}
+.city .billboard-dots button{width:22px;height:6px;padding:0;background:#3a2f5e;border:none;cursor:pointer}
+.city .billboard-dots button.on{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.city .billboard-dots button:is(:hover,:focus-visible){background:#cfc6e8}
+@media(max-width:1279px){.city .city-billboard{flex-basis:262px}}
+@media(max-width:1099px){.city .city-billboard{display:none}}
+
+/* ---------- responsive: keep ten signs + sign readable ---------- */
+@media(max-width:1179px){
+ .city .sign{min-width:162px}
+ .city .city-sign{top:104px;padding:7px 16px 6px}
+ .city .city-sign-keys{display:none}
+}
+@media(max-width:999px){
+ .city .sign{min-width:150px;padding:8px 10px 9px}
+ .city .pin-landmark{width:42px;height:52px;right:-11px}
+ .city .cluster{height:22px}
+}
+@media(max-width:759px){
+ .city .city-sign{top:76px;padding:6px 13px 5px}
+ .city .city-sign strong{font-size:16px}
+ .city .city-sign-sub{font-size:9px}
+ .city .sign{min-width:138px}
+ .city .sign-name{font-size:13.5px}
+ .city .sign-name small{font-size:8px}
+ .city .pin-landmark{display:none}
+ .city .cluster{height:19px}
+ .city .route-stops{display:none}
+ .city .guide-drone{display:none}
+ .city .brief-count{display:none}
+ .city section.mission{padding-top:10px;padding-bottom:10px}
+}
+@media(max-height:700px){
+ .city .city-sign-keys{display:none}
+ .city .cluster{height:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .city .district-glow,.city .city-sign-meter i b{transition:none}
+ .city .city-fog,.city .city-sign strong em{animation:none!important}
 }

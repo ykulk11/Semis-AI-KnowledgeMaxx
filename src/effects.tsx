@@ -1,11 +1,14 @@
 import {useEffect,useRef,useState} from 'react'
-import {ScanLine,Sparkles,Volume2,VolumeX,Check} from 'lucide-react'
+import {ScanLine,Sparkles,Volume2,VolumeX,Check,Keyboard} from 'lucide-react'
 import {colors} from './assets'
 import type {Track} from './types'
 import {useGame} from './state'
-import {rankOf,score,xpOf} from './engine'
+import {rankOf,score,xpOf,lookup,getTrack} from './engine'
+import {districtDefs,districtOf} from './districts'
+import {Dialog} from './shared'
+import {go} from './nav'
 import './effects.css'
-import {playCue,connectCues,useSfx} from './sfx'
+import {playCue,connectCues,useSfx,playStreak,playDistrictComplete,playCelebration,playDistrictMotif,toggleSfx} from './sfx'
 
 const mint='#d7a2ff',gold='#ffc25f',ice='#fff4fa'
 const systemMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -47,6 +50,7 @@ export function EffectsMenu(){
  <button role="switch" aria-checked={active} disabled={quiet} onClick={()=>{motionSet(!motion);persist('still',motion)}}><Sparkles size={17}/>Pixel motion<span>{active&&<Check size={12}/>}</span></button>
  <button role="switch" aria-checked={sound} onClick={()=>{soundSet(!sound)}}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>}Arcade sounds<span>{sound&&<Check size={12}/>}</span></button>
  <button role="switch" aria-checked={crt} onClick={()=>{setCrt(!crt);persist('clean-display',crt)}}><ScanLine size={17}/>CRT scanlines<span>{crt&&<Check size={12}/>}</span></button>
+ <button onClick={()=>{show(false);window.dispatchEvent(new Event('sq-help'))}}><Keyboard size={17}/>Keyboard shortcuts<span className="fx-key">?</span></button>
  {quiet&&<p className="hint">Reduced motion is on in your device settings.</p>}</div>}
  </div>
 }
@@ -89,7 +93,7 @@ function runPixels(){
   raf=pixels.length?requestAnimationFrame(paint):0
  }
  function emit(x:number,y:number,vx:number,vy:number,life:number,color:string,size:number,gravity:number,star=false){
-  if(pixels.length>170)pixels.shift()
+  if(pixels.length>460)pixels.shift()
   pixels.push({x,y,vx,vy,age:0,life,color,size,gravity,star})
   if(!raf){previous=performance.now();raf=requestAnimationFrame(paint)}
  }
@@ -108,10 +112,10 @@ function runPixels(){
  const move=(e:PointerEvent)=>{
   if(e.pointerType==='touch')return
   const target=e.target as Element
-  const card=target.closest<HTMLElement>('.shelf a[data-track],.rank-stop,.arena-tile,.arena-rank,.rail-pass,.scene,.reader-hero,.district,.hud,.daily,.primary,.rank-item,.answer,.stage,.experiment,.mini button,.btn,.wire-trigger,.lesson-row,.cycle button,.effects-menu button')
+  const card=target.closest<HTMLElement>('.shelf a[data-track],.rank-stop,.arena-tile,.arena-rank,.rail-pass,.scene,.reader-hero,.district,.hud,.daily,.primary,.rank-item,.answer,.stage,.experiment,.mini button,.btn,.wire-trigger,.lesson-row,.cycle button,.effects-menu button,.sq-hotspot,.sq-sign,.sq-billboard,.transit-stop')
   if(hot!==card){clear();hot=card}
   const x=e.clientX,y=e.clientY
-  const color=(card?.dataset.track&&colors[card.dataset.track as Track])||(card?.matches('.daily,.daily-hud')?gold:mint)
+  const color=((card?.dataset.track||card?.dataset.district)&&colors[(card.dataset.track||card.dataset.district) as Track])||(card?.matches('.daily,.daily-hud')?gold:mint)
   if(card){
    const r=card.getBoundingClientRect(),u=(x-r.left)/r.width,v=(y-r.top)/r.height
    card.style.setProperty('--mx',(100*u).toFixed(1)+'%')
@@ -151,9 +155,9 @@ function runPixels(){
   if(e.button!==0)return
   const el=e.target as Element
   if(el.closest('input,select,textarea'))return
-  const item=el.closest<HTMLElement>('[data-track]')
+  const item=el.closest<HTMLElement>('[data-track],[data-district]')
   const district=el.closest('.district')
-  burst(e.clientX,e.clientY,district?30:13,[(item&&colors[item.dataset.track as Track])||mint,ice,gold])
+  burst(e.clientX,e.clientY,district?30:13,[(item&&colors[(item.dataset.track||item.dataset.district) as Track])||mint,ice,gold])
   if(district){
    const r=district.getBoundingClientRect()
    burst(r.left+r.width/2,r.top+8,18,[getComputedStyle(district).getPropertyValue('--light'),ice])
@@ -164,6 +168,20 @@ function runPixels(){
   if(type==='answer'){
    const r=document.querySelector('.answer.right')?.getBoundingClientRect()
    if(r)burst(r.right-26,r.top+r.height/2,24,[mint,ice,'#63e1ff'])
+  }else if(type==='celebrate'){
+   /* Easter-egg fireworks: staggered volleys across the sky, one
+      shell per district color. */
+   const palette=districtDefs.map(d=>d.palette.light)
+   for(let shell=0;shell<9;shell++)setTimeout(()=>{
+    burst(innerWidth*(.08+Math.random()*.84),innerHeight*(.14+Math.random()*.3),52,
+     [palette[shell%palette.length],ice,gold],true)
+   },shell*210)
+  }else if(type.startsWith('district:')){
+   const track=type.slice(9) as Track
+   const palette=[colors[track]||gold,ice,gold]
+   for(let shell=0;shell<4;shell++)setTimeout(()=>{
+    burst(innerWidth*(.2+shell*.2),innerHeight*.3,58,palette,true)
+   },shell*170)
   }else{
    const palette=[gold,mint,'#bc91ff',ice,'#72cdff','#ff8cae']
    for(const side of [.25,.75])burst(innerWidth*side,innerHeight*.38,type==='promotion'?74:46,palette,true)
@@ -175,6 +193,11 @@ function runPixels(){
  document.addEventListener('pointerleave',clear)
  window.addEventListener('blur',clear)
  window.addEventListener('sq-reward',reward)
+ const poke=(e:Event)=>{
+  const d=(e as CustomEvent<{x:number,y:number,track?:Track}>).detail
+  burst(d.x,d.y,34,[(d.track&&colors[d.track])||mint,ice,gold],true)
+ }
+ window.addEventListener('sq-burst',poke)
  return()=>{
   clear();cancelAnimationFrame(raf);canvas.remove()
   window.removeEventListener('resize',resize)
@@ -183,6 +206,7 @@ function runPixels(){
   document.removeEventListener('pointerleave',clear)
   window.removeEventListener('blur',clear)
   window.removeEventListener('sq-reward',reward)
+  window.removeEventListener('sq-burst',poke)
  }
 }
 
@@ -190,15 +214,30 @@ export function QuestFeedback(){
  const {user}=useGame()
  const s=user.session
  const prev=useRef(s)
+ const prevPassed=useRef(user.passed)
  useEffect(()=>{
-  const last=prev.current
-  prev.current=s
+  const last=prev.current,wasPassed=prevPassed.current
+  prev.current=s;prevPassed.current=user.passed
   if(!s||!last||s.ids!==last.ids)return
 
   const fire=(name:string)=>window.dispatchEvent(new CustomEvent('sq-reward',{detail:name}))
   if(s.answers.length>last.answers.length){
-   if(s.answers.at(-1)===1){fire('answer');playCue('good')}
-   else playCue('retry')
+   if(s.answers.at(-1)===1){
+    fire('answer')
+    /* Streak ladder: consecutive correct answers climb in pitch. */
+    let streak=0
+    for(let i=s.answers.length-1;i>=0&&s.answers[i]===1;i--)streak++
+    if(streak>=2)playStreak(streak);else playCue('good')
+    /* Landmark complete: this answer just passed the district's
+       last lesson — ring its motif and light the sky in its color. */
+    const lessonId=s.ids[0]?.split('~')[0]
+    const lesson=lessonId?lookup[lessonId]:undefined
+    if(s.mode==='lesson'&&lesson&&!wasPassed.includes(lesson.id)&&user.passed.includes(lesson.id)){
+     const track=lesson.track,total=getTrack(track).length
+     if(total>0&&getTrack(track).every(l=>user.passed.includes(l.id)))
+      setTimeout(()=>{fire('district:'+track);playDistrictComplete(track)},650)
+    }
+   }else playCue('retry')
   }else if(s.index===s.ids.length&&s.index>last.index&&(s.reward||score(s)===s.ids.length)){
    const promoted=rankOf(user)-1>Math.floor((xpOf(user)-(s.reward??0))/600)
    fire(promoted?'promotion':'pass')
@@ -206,6 +245,138 @@ export function QuestFeedback(){
   }
  },[s,user])
  return null
+}
+/* ---------- shell extras: keyboard travel, shortcut signage,
+   easter eggs, toast ----------
+   Existing keys stay owned by their surfaces: Cmd/Ctrl-K search
+   (main.tsx), city arrows / [ ] / 1-0 / Home / End (city.tsx), quiz
+   1-3 + Enter (practice.tsx), Esc closes dialogs/menus. Everything
+   here is additive and guarded: never while typing, never over an
+   open dialog, never with Cmd/Ctrl held. */
+const jumpKeys:Record<string,Track>={f:'silicon',c:'models',l:'compute',p:'infra',b:'systems',e:'business',r:'optics',y:'packaging',d:'power',v:'robotics'}
+const pageKeys=['home','learn','practice','labs','intel','profile']
+const konamiWasd=['w','w','s','s','a','d','a','d','b','a']
+const konamiArrows=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a']
+export function ShellExtras(){
+ const [help,showHelp]=useState(false)
+ const [toast,setToast]=useState<{text:string,key:number}>()
+ const toastTimer=useRef<ReturnType<typeof setTimeout>>(undefined)
+ const say=(text:string)=>{
+  clearTimeout(toastTimer.current)
+  setToast({text,key:Date.now()})
+  toastTimer.current=setTimeout(()=>setToast(undefined),3600)
+ }
+ useEffect(()=>{
+  const open=()=>showHelp(true)
+  window.addEventListener('sq-help',open)
+  return()=>window.removeEventListener('sq-help',open)
+ },[])
+ useEffect(()=>{
+  let pendingG=0,wasd=0,arrows=0
+  const celebrate=(why:string)=>{
+   document.documentElement.classList.add('sq-celebrating')
+   setTimeout(()=>document.documentElement.classList.remove('sq-celebrating'),4400)
+   window.dispatchEvent(new CustomEvent('sq-reward',{detail:'celebrate'}))
+   playCelebration()
+   say(why)
+  }
+  const keys=(e:KeyboardEvent)=>{
+   if(e.repeat||e.metaKey||e.ctrlKey)return
+   const target=e.target as HTMLElement|null
+   if(target?.closest('input,textarea,select,[contenteditable]'))return
+   if(document.querySelector('dialog[open]'))return
+   const key=e.key.toLowerCase()
+   /* Alt+1..6: tab travel across the shell pages. */
+   if(e.altKey){
+    const page=pageKeys[Number(key)-1]
+    if(page){e.preventDefault();go(page)}
+    return
+   }
+   /* The old code, WASD edition (arrows too, off the city map where
+      they already travel between districts). */
+   wasd=key===konamiWasd[wasd]?wasd+1:key===konamiWasd[0]?1:0
+   const onCity=location.hash===''||location.hash.startsWith('#home')
+   arrows=onCity?0:key===konamiArrows[arrows]?arrows+1:key===konamiArrows[0]?1:0
+   if(wasd===konamiWasd.length||arrows===konamiArrows.length){
+    wasd=arrows=0;celebrate('Neon City celebrates you. 30 extra lives, spend them on lessons.');return
+   }
+   if(key==='?'){pendingG=0;e.preventDefault();showHelp(true);return}
+   if(key==='escape'){pendingG=0;return}
+   if(key==='m'){pendingG=0;say(toggleSfx()?'Arcade sounds on. The city hums.':'Arcade sounds off.');return}
+   /* g then a district initial: jump straight to that district.
+      g then g: back to the city map. */
+   if(pendingG&&Date.now()-pendingG<1000){
+    pendingG=0
+    if(key==='g'){go('home');return}
+    const track=jumpKeys[key]
+    if(track){e.preventDefault();go('home/'+track)}
+    return
+   }
+   if(key==='g')pendingG=Date.now()
+  }
+  /* Click eggs: tap the moon, worry the logo, knock on a district
+     sign three times. */
+  const taps:Record<string,number[]>={}
+  const tapped=(id:string,count:number,windowMs:number)=>{
+   const now=Date.now()
+   taps[id]=[...(taps[id]||[]).filter(t=>now-t<windowMs),now]
+   if(taps[id].length>=count){taps[id]=[];return true}
+   return false
+  }
+  const clicks=(e:MouseEvent)=>{
+   const el=e.target as Element
+   if(el.closest('.sq-moon')&&tapped('moon',5,4000))
+    celebrate('You woke the moon. Neon City celebrates you.')
+   else if(el.closest('.logo')&&tapped('logo',7,5000))
+    celebrate('Seven taps on the sign. The whole city noticed.')
+   const sign=el.closest<HTMLElement>('.sq-sign')
+   const track=sign?.dataset.district as Track|undefined
+   if(sign&&track&&tapped('sign:'+track,3,3000)){
+    playDistrictMotif(track,.05)
+    sign.classList.remove('sq-sign-knocked');void sign.offsetWidth
+    sign.classList.add('sq-sign-knocked')
+    const r=sign.getBoundingClientRect()
+    window.dispatchEvent(new CustomEvent('sq-burst',{detail:{x:r.left+r.width/2,y:r.top,track}}))
+    say(districtOf(track).landmark.name+' says hello.')
+   }
+  }
+  window.addEventListener('keydown',keys)
+  document.addEventListener('click',clicks)
+  return()=>{window.removeEventListener('keydown',keys);document.removeEventListener('click',clicks)}
+ },[])
+ return <>
+ {toast&&<p key={toast.key} className="sq-toast" role="status">{toast.text}</p>}
+ {help&&<Dialog title="Keyboard shortcuts" close={()=>showHelp(false)}>
+  <div className="keys-sign">
+   <span className="keys-kicker">Neon City transit authority</span>
+   <h2>Keyboard shortcuts</h2>
+   <div className="keys-cols">
+    <section><h3>Travel</h3>
+     <p><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>6</kbd> City · Learn · Practice · Labs · Intel · Profile</p>
+     <p><kbd>g</kbd> then a district key, below</p>
+     <p><kbd>g</kbd> <kbd>g</kbd> back to the city map</p>
+     <p><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> search every lesson</p>
+    </section>
+    <section><h3>On the map &amp; in a quiz</h3>
+     <p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> neighboring district</p>
+     <p><kbd>1</kbd>–<kbd>0</kbd> jump to a district · <kbd>[</kbd> <kbd>]</kbd> cycle</p>
+     <p><kbd>1</kbd>–<kbd>3</kbd> answer · <kbd>Enter</kbd> next question</p>
+    </section>
+    <section><h3>Shell</h3>
+     <p><kbd>?</kbd> this sign · <kbd>Esc</kbd> close</p>
+     <p><kbd>m</kbd> arcade sounds on / off</p>
+     <p className="keys-hint">Old codes still work here. WASD edition. The moon is listening, too.</p>
+    </section>
+   </div>
+   <h3 className="keys-districts-title">District keys — <kbd>g</kbd> then…</h3>
+   <div className="keys-districts">
+    {Object.entries(jumpKeys).map(([key,track])=>{const d=districtOf(track)
+     return <button key={track} data-district={track} onClick={()=>{showHelp(false);go('home/'+track)}}>
+      <kbd>{key}</kbd><span>{d.district}</span><small>{d.name}</small></button>})}
+   </div>
+  </div>
+ </Dialog>}
+ </>
 }
 export function Landscape(){
  return <div className="landscape" aria-hidden="true">

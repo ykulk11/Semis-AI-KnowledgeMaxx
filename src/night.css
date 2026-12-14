@@ -74,8 +74,8 @@ body:not(:has(.city)) .rank-item.current{background:linear-gradient(100deg,#ff81
 .line-head strong,.rank-route strong{gap:9px;font:500 12px Plex;letter-spacing:.1em;text-transform:uppercase;color:#dfd6f6}
 .line-head .text-link,.rank-route .text-link{font-size:12px;gap:6px}
 .library .text-link[aria-pressed=true]{color:#ffabd5}
-.rail{isolation:isolate;position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 25px;padding:14px 4px 12px;background:linear-gradient(100deg,#1d122ed9,#191534e8);border:1px solid #493860;border-radius:9px}
-.rail:before{position:absolute;content:"";top:33px;left:8.5%;right:8.5%;height:3px;background:linear-gradient(90deg,#ff998c,#be94ff 20%,#73b4ff 40%,#ffab65 60%,#ff87c5 80%,#f3d466);z-index:-1;box-shadow:0 0 10px #ff80bd66}
+.rail{isolation:isolate;position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));margin:0 0 25px;padding:14px 4px 12px;background:linear-gradient(100deg,#1d122ed9,#191534e8);border:1px solid #493860;border-radius:9px}
+.rail:before{position:absolute;content:"";top:33px;left:5%;right:5%;height:3px;background:linear-gradient(90deg,#ff998c,#be94ff 11%,#73b4ff 22%,#ffab65 33%,#ff87c5 44%,#f3d466 55%,#3ae2ff 66%,#34e89a 77%,#d8ff4d 88%,#ff5470);z-index:-1;box-shadow:0 0 10px #ff80bd66}
 .rail-pass{flex-direction:column;gap:4px;text-align:center;min-width:0}
 .rail-pass b{font:650 15px/1.15 Space;letter-spacing:-.02em;margin-top:5px}
 .rail-point{width:40px;height:40px;justify-content:center;border-radius:50%;border:2px solid var(--line-color);background:#19102d;color:var(--line-color);box-shadow:0 0 0 4px #1b122c,0 0 16px color-mix(in srgb,var(--line-color) 24%,transparent);transition:transform .25s,background .2s}
@@ -203,7 +203,7 @@ body:not(:has(.city)) .rank-item.current{background:linear-gradient(100deg,#ff81
 .shelf{display:grid;grid-template-columns:155px 1fr;gap:12px;align-items:center;margin-top:12px}
 .shelf>a{font:600 16px Space}
 .shelf>a:hover{text-decoration:underline}
-.shelf>div{display:grid;grid-template-columns:repeat(10,1fr);gap:10px}
+.shelf>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:10px}
 .shelf>div>a{display:block;isolation:isolate;overflow:hidden;position:relative;border:1px solid #403457;border-radius:3px 10px;background:#06011a}
 .shelf>div>a:not(.earned) .lesson-sprite{filter:grayscale(.88);opacity:.42}
 .shelf>div>a:is(.earned,:hover,:focus-visible){border-color:#d595f9;box-shadow:0 0 13px #d767e74f}
@@ -215,7 +215,33 @@ body:not(:has(.city)) .rank-item.current{background:linear-gradient(100deg,#ff81
 }
 @media(max-width:560px){
  .profile .collection{padding:17px}
- .shelf>div{grid-template-columns:repeat(5,1fr)}
+ .shelf>div{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
  .shelf{margin-top:20px}
  .shelf>a{font-size:14px}
 }
+
+/* Ten-district rail + shelf + sprite fallback (Phase 1). */
+@media(max-width:1050px){
+ .rail-pass b{font-size:11px}.rail-point{width:34px;height:34px}.rail-info{display:none}
+ .rail:before{top:30px}
+}
+@media(max-width:759px){
+ .rail{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .rail-pass{flex-direction:column;gap:3px}
+ .rail-pass b{text-align:center;font-size:10.5px}
+}
+@media(max-width:580px){
+ .rail{grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 4px}
+ .rail-pass b{font-size:9.5px}.rail-point{width:26px;height:26px}
+}
+.shelf>div:empty{min-height:54px;border:1px dashed #4a3a6e;border-radius:3px 10px;
+ background:repeating-linear-gradient(-45deg,#14102a 0 12px,#100c22 12px 24px)}
+.lesson-sprite-fallback{position:relative;background:#0a0718;overflow:hidden}
+.lesson-sprite-fallback svg{position:absolute;inset:0;width:100%;height:100%}
+.lesson-sprite-fallback .sprite-sky{fill:color-mix(in srgb,var(--d-haze) 65%,#07051a)}
+.lesson-sprite-fallback .sprite-tower{fill:color-mix(in srgb,var(--d-deep) 82%,#000);stroke:color-mix(in srgb,var(--d-neon) 55%,transparent);stroke-width:1}
+.lesson-sprite-fallback .sprite-window{fill:var(--d-window)}
+.lesson-sprite-fallback .sprite-street{fill:var(--d-neon);opacity:.8}
+.scene[data-district]{border-color:color-mix(in srgb,var(--d-neon) 52%,#241a3d);
+ box-shadow:0 16px 26px #05011944,0 0 26px color-mix(in srgb,var(--d-neon) 18%,transparent)}
+.scene[data-district] .scene-id{color:var(--d-light)}

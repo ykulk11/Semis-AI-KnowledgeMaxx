@@ -1,4 +1,4 @@
-export type Track = 'silicon' | 'business' | 'compute' | 'infra' | 'models' | 'systems'
+export type Track = 'silicon' | 'business' | 'compute' | 'infra' | 'models' | 'systems' | 'optics' | 'packaging' | 'power' | 'robotics'
 export type Pair = [string,string]
 export type Question = [prompt:string, answer:string, b:string, c:string, explanation:string]
 export interface Lesson {

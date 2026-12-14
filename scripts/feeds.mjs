@@ -9,10 +9,18 @@ const sources = [
   ['IEEE Spectrum','https://spectrum.ieee.org/feeds/topic/semiconductors.rss','silicon'],
   ['AMD','https://ir.amd.com/news-events/press-releases/rss','business'],
 ]
+// First match wins. The four expansion districts claim their keywords
+// before the original buckets (photonics/cooling/hbm used to land in
+// infra/compute); the checked-in feed.json keeps its old labels until
+// the next refresh, which is fine — every track value stays valid.
 const rules=[
- ['infra',/data ?cent(er|re)|cooling|infiniband|ethernet|photonics|optical|connectivity|interconnect|power grid/i],
+ ['optics',/photonics|optical|laser|transceiver|co-?packaged optics|waveguide|modulator|photodetector|fiber ?optic|silicon photonics/i],
+ ['packaging',/advanced packaging|chiplet|interposer|hybrid bonding|\bhbm\b|\bdram\b|3d stacking|die stacking|substrate|\btsv\b/i],
+ ['power',/liquid cooling|cooling|power grid|grid power|thermal|megawatt|gigawatt|chiller|heat exchanger|power delivery|battery storage/i],
+ ['robotics',/robot|humanoid|physical ai|actuator|self-?driving|autonomous vehicle|\bdrones?\b/i],
+ ['infra',/data ?cent(er|re)|infiniband|ethernet|connectivity|interconnect|cluster|networking/i],
  ['silicon',/wafer|lithography|etching|photomask|semiconductor|chipmaking|metrolog|transistor|foundry|chip manufacturing/i],
- ['compute',/accelerator|\bgpus?\b|\bcpus?\b|cuda|hbm|dram|chiplet|processor|\bsoc\b/i],
+ ['compute',/accelerator|\bgpus?\b|\bcpus?\b|cuda|processor|\bsoc\b/i],
  ['business',/revenue|results|earnings|partnership|acquis|market|invest|finance|\bipo\b|funding/i],
  ['systems',/benchmark|agent|inference|retrieval|copilot|deploy|enterprise|coding|search/i],
  ['models',/model|learning|training|reasoning|neural|llm|transformer/i]

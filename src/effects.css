@@ -74,3 +74,68 @@
 @keyframes xp{0%{opacity:0;transform:translate(-50%,0)}23%,55%{opacity:1}100%{opacity:0;transform:translate(-50%,-94px)}}
 @keyframes twinkle{30%{transform:scale(1.22) rotate(15deg)}60%{transform:rotate(-8deg)}}
 @media(max-width:759px){.motion .birds{left:54%;top:10%}.motion .sunlight,.motion .reflection{display:none}}
+
+/* Pointed glow for scene signage/hotspots (selector in effects.tsx). */
+.motion :is(.sq-sign,.sq-billboard).pointed{border-color:var(--light,var(--mint))}
+.still .sq-scene *,.still .sq-travel *{animation:none!important}
+
+/* ---------- shell extras: shortcut signage, toast, celebrations ---------- */
+.fx-settings .fx-key{width:auto;height:auto;background:none;border:1px solid #3a4655;border-radius:5px;
+ padding:1px 7px;font:500 11px Plex,monospace;color:var(--muted)}
+.sq-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;margin:0;
+ padding:11px 18px;background:#0a0718f2;color:var(--white);border:1px solid color-mix(in srgb,var(--mint) 55%,transparent);
+ border-top:2px solid var(--mint);border-radius:3px 12px;box-shadow:0 14px 40px #000a;
+ font:500 13px Plex,monospace;letter-spacing:.04em;text-align:center;max-width:min(92vw,560px)}
+.motion .sq-toast{animation:sq-toast-in .32s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes sq-toast-in{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.keys-sign{max-width:640px}
+.keys-kicker{display:block;color:var(--mint);font:500 11px Plex,monospace;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+.keys-sign h2{margin:0 0 16px}
+.keys-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.keys-cols h3,.keys-districts-title{font:500 11px Plex,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
+.keys-cols p{margin:0 0 8px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.keys-hint{color:var(--mint)!important}
+.keys-sign kbd{display:inline-block;min-width:20px;text-align:center;padding:2px 6px;margin-right:2px;
+ background:#1a1430;border:1px solid #463a6e;border-bottom-width:2px;border-radius:5px;
+ color:var(--white);font:500 11.5px Plex,monospace}
+.keys-districts-title{margin-top:20px}
+.keys-districts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.keys-districts button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 11px;
+ background:linear-gradient(100deg,color-mix(in srgb,var(--d-neon,var(--mint)) 12%,#0d0a1e),#0b0819 70%);
+ border:1px solid color-mix(in srgb,var(--d-neon,var(--mint)) 42%,transparent);border-radius:3px 10px;color:var(--white)}
+.keys-districts button:hover{border-color:var(--d-neon,var(--mint));transform:translateY(-1px)}
+.keys-districts button span{font-weight:600;font-size:13.5px}
+.keys-districts button small{display:block;color:var(--muted);font-size:11px}
+/* Celebration: windows wave across every scene, transit stops chase. */
+.motion.sq-celebrating .sq-lit{animation:sq-window-wave 1.1s ease-in-out 3}
+.motion.sq-celebrating .sq-scene .sq-bldg:nth-child(3n) .sq-lit{animation-delay:.14s}
+.motion.sq-celebrating .sq-scene .sq-bldg:nth-child(3n+1) .sq-lit{animation-delay:.28s}
+.motion.sq-celebrating .sq-scene .sq-bldg:nth-child(3n+2) .sq-lit{animation-delay:.42s}
+@keyframes sq-window-wave{0%,100%{filter:brightness(1)}45%{filter:brightness(2.1) saturate(1.4)}}
+.motion.sq-celebrating .transit-stop{animation:sq-stop-wave 1s ease-in-out 3}
+.motion.sq-celebrating .transit-stop:nth-child(2){animation-delay:.09s}
+.motion.sq-celebrating .transit-stop:nth-child(3){animation-delay:.18s}
+.motion.sq-celebrating .transit-stop:nth-child(4){animation-delay:.27s}
+.motion.sq-celebrating .transit-stop:nth-child(5){animation-delay:.36s}
+.motion.sq-celebrating .transit-stop:nth-child(6){animation-delay:.45s}
+.motion.sq-celebrating .transit-stop:nth-child(7){animation-delay:.54s}
+.motion.sq-celebrating .transit-stop:nth-child(8){animation-delay:.63s}
+.motion.sq-celebrating .transit-stop:nth-child(9){animation-delay:.72s}
+.motion.sq-celebrating .transit-stop:nth-child(10){animation-delay:.81s}
+@keyframes sq-stop-wave{0%,100%{color:#a99cc9;text-shadow:none}45%{color:#fff;text-shadow:0 0 12px currentColor}}
+.motion .sq-sign-knocked{animation:sq-sign-knock .55s ease-in-out}
+@keyframes sq-sign-knock{0%,100%{transform:none}25%{transform:rotate(-1.6deg) translateY(-2px)}55%{transform:rotate(1.2deg)}75%{transform:rotate(-.6deg)}}
+.motion .sq-moon{cursor:pointer}
+
+/* ---------- profile: progress vault dock (de-boxed transfer) ---------- */
+.profile .transfer-dock{padding:22px 24px 24px;background:linear-gradient(100deg,color-mix(in srgb,var(--d-neon,var(--mint)) 10%,#0d0a1e),#0b0819 58%)}
+.transfer-kicker{display:block;color:var(--d-light,var(--mint));font:500 11px Plex,monospace;letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px}
+.profile .transfer-dock h2{margin:0 0 8px}
+.profile .transfer-dock>p{color:var(--muted);max-width:56ch}
+.transfer-readouts{display:flex;flex-wrap:wrap;gap:10px 34px;margin:16px 0 18px;padding:13px 0;
+ border-block:1px dashed color-mix(in srgb,var(--d-neon,var(--mint)) 38%,transparent)}
+.transfer-readouts div{display:flex;flex-direction:column;gap:2px}
+.transfer-readouts strong{font:700 21px Space,Inter,sans-serif;color:var(--white)}
+.transfer-readouts strong small{font:500 12px Plex,monospace;color:var(--muted)}
+.transfer-readouts span{font:500 10.5px Plex,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--d-light,var(--mint))}
+@media(max-width:599px){.profile .transfer-dock{padding:18px}.transfer-readouts{gap:10px 22px}}

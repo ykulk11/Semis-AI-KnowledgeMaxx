@@ -496,4 +496,247 @@ export const hardware: Lesson[] = [
       ['Why might adding microbatches at fixed total batch size fail to speed up the job?', 'Smaller matrix operations can use the GPU less efficiently.', 'Each new microbatch requires a new model replica.', 'The number of pipeline stages must increase equally.', 'Less idle time can be offset by slower execution per example. Measure the complete training step.'],
     ],
   },
+
+  {
+    id: 'cpu-comeback', track: 'compute', rank: 1,
+    title: 'Why the CPU refuses to leave',
+    summary: 'Find the serial work around an accelerator and calculate how much of a job it can still hold back.',
+    sections: [
+      ['Accelerators need a host', 'A GPU or ASIC rarely runs a whole application. A host CPU starts programs, reads files, handles network requests, tokenizes text, schedules kernels and decides what to do with results. In an AI server the CPU also feeds data loaders and runs the control logic of the serving stack. Removing it would mean rebuilding all of that general-purpose machinery somewhere else, usually on a weaker processor inside the accelerator package.'],
+      ['Count the serial fraction', 'Suppose 80% of a job can move to a GPU that runs that part 10 times faster, while 20% stays on the CPU. The new time is 0.20 + 0.80/10 = 0.28 of the original, a speedup of about 3.6, not 10. This is Amdahl’s law. Even an infinitely fast accelerator caps the speedup at 5, because the untouched fifth still takes its full time.'],
+      ['Design for the bottleneck', 'That arithmetic explains the CPU comeback in AI systems: more cores, wider vector units and larger caches on server CPUs, and tighter CPU-GPU links so the host can prepare work without long copies. The right question is rarely CPU or GPU. It is which fraction of elapsed time each one owns, and whether faster host work, overlap or a different split moves the total.'],
+    ],
+    terms: [
+      ['Host processor', 'The general-purpose CPU that runs the operating system and coordinates accelerators.'],
+      ['Amdahl’s law', 'The rule that overall speedup is limited by the fraction of work that is not accelerated.'],
+      ['Vector unit', 'CPU hardware that applies one instruction to several numbers at once.'],
+    ],
+    sources: [
+      ['AMD · EPYC server processors', 'https://www.amd.com/en/products/processors/server/epyc.html'],
+      ['Arm · Neoverse platforms', 'https://www.arm.com/products/silicon-ip-cpu/neoverse'],
+    ],
+    quiz: [
+      ['Ninety percent of a job speeds up 9 times and the rest is unchanged. What is the overall speedup?', '5 times', '9 times', '8.1 times', 'New time is 0.10 + 0.90/9 = 0.20 of the original, so the job runs five times as fast.'],
+      ['Which task usually stays with the host CPU in a GPU server?', 'Scheduling work and handling requests', 'Multiplying the largest weight matrices', 'Storing weights in HBM', 'The CPU runs control logic and prepares work. The accelerator handles the dense arithmetic.'],
+      ['A job is half serial. What is the best possible speedup from accelerating only the other half?', '2 times', '4 times', 'Unbounded', 'The serial half always takes half the original time, capping speedup at two.'],
+    ],
+  },
+  {
+    id: 'sparsity-quantization-hardware', track: 'compute', rank: 2,
+    title: 'Fewer bits, skipped zeros',
+    summary: 'Shrink a model with quantization and structured sparsity, then check what the hardware actually saves.',
+    sections: [
+      ['Store weights in fewer bits', 'Quantization represents weights with fewer bits, using a scale factor to map small integers back to approximate values. A 7 billion parameter model takes 14 GB at 16 bits per weight and about 3.5 GB at 4 bits. Scales add overhead: one 2-byte scale per group of 128 weights adds roughly 109 MB. Accuracy must be measured, because rounding changes every product in the network.'],
+      ['Skip zeros the hardware can see', 'Sparsity means many weights are zero. Unstructured zeros scattered anywhere are hard to exploit because the chip spends effort finding the useful values. Structured patterns help: in 2:4 sparsity, exactly two of every four consecutive weights are zero, so supported tensor cores can skip half the multiply-accumulates while keeping a predictable layout. Metadata records which positions survived.'],
+      ['Check where the saving lands', 'Both tricks mainly cut bytes moved and sometimes arithmetic. If a kernel is limited by HBM bandwidth, reading 4-bit weights can approach a fourfold traffic reduction. If it is limited by arithmetic at high batch size, the gain depends on whether the chip has fast low-precision units and whether dequantization adds instructions. Report accuracy, latency and memory together; any one alone can mislead.'],
+    ],
+    terms: [
+      ['Quantization', 'Representing numbers with fewer bits plus scale factors that recover approximate values.'],
+      ['2:4 sparsity', 'A pattern where two of every four consecutive weights are zero.'],
+      ['Dequantization', 'Converting stored low-precision values back toward higher precision for computation.'],
+    ],
+    sources: [
+      ['NVIDIA · Sparsity in Ampere and TensorRT', 'https://developer.nvidia.com/blog/accelerating-inference-with-sparsity-using-ampere-and-tensorrt/'],
+      ['Frantar et al. · GPTQ', 'https://arxiv.org/abs/2210.17323'],
+      ['Xiao et al. · SmoothQuant', 'https://arxiv.org/abs/2211.10438'],
+    ],
+    quiz: [
+      ['An 8 billion parameter model stores weights at 4 bits each. How much space do the weights alone take?', '4 GB', '8 GB', '32 GB', 'Eight billion half-bytes is 4 billion bytes, ignoring scales and other data.'],
+      ['Why does 2:4 sparsity suit tensor cores better than random zeros?', 'The regular pattern lets hardware skip a fixed share of work predictably.', 'Random zeros always increase model accuracy.', 'It removes the need to store any metadata.', 'A fixed pattern keeps the data layout regular, so the chip can skip work without searching.'],
+      ['A decode step is limited by reading weights from HBM. What does 4-bit storage mainly reduce?', 'Bytes read per token', 'The number of layers in the model', 'The size of the vocabulary', 'Each weight read carries fewer bits, so the same bandwidth delivers more weights per second.'],
+    ],
+  },
+  {
+    id: 'scale-up-vs-scale-out', track: 'compute', rank: 3,
+    title: 'Scale up inside, scale out across',
+    summary: 'Compare a tightly coupled GPU domain with a network of servers and price the same transfer on each.',
+    sections: [
+      ['Two ways to add GPUs', 'Scale-up connects GPUs inside one tightly coupled domain, such as a rack of GPUs joined by NVLink and NVSwitch, so they can exchange data at very high bandwidth with low latency and sometimes address each other’s memory. Scale-out connects separate servers over a network such as Ethernet or InfiniBand. Scale-out reaches far more GPUs, but each hop is slower and software must manage explicit transfers.'],
+      ['Price one transfer both ways', 'Take an 800 MB exchange between two GPUs. At an illustrative 800 GB/s inside a scale-up domain it takes about 1 millisecond. At 50 GB/s across a scale-out link it takes about 16 milliseconds. Tensor parallelism, which exchanges activations inside every layer, therefore prefers the scale-up domain. Data parallelism, which syncs gradients once per step, tolerates the network better.'],
+      ['Choose the boundary deliberately', 'The design question is where the fast domain ends. A bigger scale-up domain keeps more communication cheap but concentrates power, cost and failure impact in one rack-scale system, and its switches and cables are expensive. Open standards such as UALink aim to widen the choice of scale-up parts beyond one vendor. Match the parallelism strategy to the domain you can actually buy and power.'],
+    ],
+    terms: [
+      ['Scale-up domain', 'A group of processors joined by fast, low-latency links that act almost like one machine.'],
+      ['Scale-out network', 'The network connecting separate servers or scale-up domains in a cluster.'],
+      ['Tensor parallelism', 'Splitting one layer’s computation across devices that must exchange results frequently.'],
+    ],
+    sources: [
+      ['NVIDIA · NVLink', 'https://www.nvidia.com/en-us/data-center/nvlink/'],
+      ['UALink Consortium', 'https://ualinkconsortium.org/'],
+    ],
+    quiz: [
+      ['How long does a 2.4 GB transfer take at 300 GB/s, ignoring overhead?', '8 ms', '0.8 ms', '80 ms', 'Divide 2.4 GB by 300 GB/s to get 0.008 seconds, or 8 milliseconds.'],
+      ['Which parallelism style most wants a scale-up domain?', 'Tensor parallelism with exchanges inside every layer', 'Data parallelism syncing once per step', 'Running independent offline jobs', 'Frequent, latency-sensitive exchanges benefit most from the fastest links.'],
+      ['What is a cost of making the scale-up domain very large?', 'Power, switching cost and failure impact concentrate in one system.', 'GPUs can no longer run matrix multiplication.', 'The cluster can contain only one server.', 'A rack-scale domain concentrates expensive interconnect, power delivery and blast radius.'],
+    ],
+  },
+  {
+    id: 'inference-serving-systems', track: 'compute', rank: 4,
+    title: 'Serving tokens under a deadline',
+    summary: 'Run a token service with continuous batching and use queueing arithmetic to size it.',
+    sections: [
+      ['Two phases, two profiles', 'Generating text has a prefill phase that processes the whole prompt at once, which is arithmetic-heavy, and a decode phase that produces one token per sequence per step, which mostly reads weights and the key-value cache. A serving system such as vLLM schedules both phases on shared GPUs. Long prefills can stall decoding users, so schedulers chunk prefills or separate the phases onto different GPUs.'],
+      ['Batch continuously, not in lockstep', 'Continuous batching admits a new request as soon as a slot frees instead of waiting for a whole batch to finish. PagedAttention manages the key-value cache in fixed blocks, like virtual memory pages, so memory is not wasted on worst-case reservations. Suppose each decode step takes 25 milliseconds and the batch holds 64 sequences. The system emits about 64 tokens per step, or roughly 2,560 tokens per second, before prefill interruptions.'],
+      ['Size with Little’s law', 'Little’s law says average concurrency equals arrival rate times average time in system. At 20 requests per second with a 2 second average response, about 40 requests are in flight. If each needs cache space, that concurrency sets memory demand. Latency targets such as time to first token and time per output token must hold at peak load, not just on average, so capacity planning uses percentiles and headroom.'],
+    ],
+    terms: [
+      ['Prefill', 'Processing the input prompt to build the key-value cache before generation.'],
+      ['Continuous batching', 'Admitting and retiring requests at each step rather than waiting for a fixed batch.'],
+      ['Little’s law', 'Average number in a system equals arrival rate multiplied by average time spent there.'],
+    ],
+    sources: [
+      ['vLLM documentation', 'https://docs.vllm.ai/en/latest/'],
+      ['Kwon et al. · PagedAttention', 'https://arxiv.org/abs/2309.06180'],
+    ],
+    quiz: [
+      ['Requests arrive at 30 per second and stay 1.5 seconds on average. How many are in flight on average?', '45', '20', '31.5', 'Little’s law multiplies 30 by 1.5 to give 45 concurrent requests.'],
+      ['A decode batch of 48 sequences steps every 20 ms. About how many tokens per second does it emit?', '2,400', '960', '48', 'Each step emits 48 tokens and there are 50 steps per second, giving 2,400.'],
+      ['Why can a long prefill hurt users who are already decoding?', 'It can occupy the GPU and delay their next token.', 'It deletes their key-value caches.', 'It changes the model weights.', 'Prefill is a large burst of work that competes with decode steps for the same GPU.'],
+    ],
+  },
+  {
+    id: 'custom-asic-vs-gpu-economics', track: 'compute', rank: 5,
+    title: 'When a custom chip beats a GPU',
+    summary: 'Amortize design cost over volume and find the deployment size where a custom ASIC can pay.',
+    sections: [
+      ['Flexibility has a price', 'A GPU runs many models and operators, backed by a mature software stack, and can be redeployed when workloads change. A custom ASIC, such as a hyperscaler’s training or inference chip, spends its silicon and memory system on a narrower set of operations. That focus can improve performance per watt and per dollar at scale, but the owner funds design, verification, masks, software and the risk that models move on.'],
+      ['Divide the fixed cost by volume', 'Suppose a custom program costs 300 million dollars before the first production chip, counting design and software, and saves 15,000 dollars per deployed unit against the GPU alternative over its life. Break-even needs 300,000,000 / 15,000 = 20,000 units. At only 5,000 units the fixed cost alone is 60,000 dollars per unit, swamping the saving. Utilization matters too: a chip idle half the time halves its effective advantage.'],
+      ['Judge the whole bet', 'The comparison is rarely chip against chip. It includes memory supply, packaging capacity, compiler maturity, how long the architecture stays useful across model generations, and bargaining power with GPU vendors. Custom silicon wins when volume is huge, the workload is stable enough and the operator can keep the fleet busy. Otherwise the GPU’s flexibility and ready software are worth their margin.'],
+    ],
+    terms: [
+      ['NRE', 'Non-recurring engineering cost paid once to design and bring up a chip.'],
+      ['Break-even volume', 'The number of units at which per-unit savings repay the fixed design cost.'],
+      ['Utilization', 'The fraction of time deployed hardware is doing useful work.'],
+    ],
+    sources: [
+      ['Google · TPU system architecture', 'https://cloud.google.com/tpu/docs/system-architecture'],
+      ['Jouppi et al. · In-datacenter performance analysis of a TPU', 'https://arxiv.org/abs/1704.04760'],
+    ],
+    quiz: [
+      ['A custom chip program costs 240 million dollars and saves 12,000 dollars per unit. What is break-even volume?', '20,000 units', '2,000 units', '200,000 units', 'Divide 240 million by 12,000 to get 20,000 units.'],
+      ['At 10,000 units, how much fixed cost does each unit carry from a 240 million dollar program?', '24,000 dollars', '2,400 dollars', '240,000 dollars', 'Spreading 240 million over 10,000 units gives 24,000 dollars per unit.'],
+      ['Which condition most favors a custom ASIC over GPUs?', 'Huge, stable, highly utilized workload volume', 'A small pilot with changing models', 'No in-house compiler team', 'Volume amortizes design cost and stability protects against workload shifts.'],
+    ],
+  },
+  {
+    id: 'storage-for-ai', track: 'infra', rank: 1,
+    title: 'Feeding GPUs from storage',
+    summary: 'Follow training data and checkpoints between drives and GPUs, and time a checkpoint write.',
+    sections: [
+      ['Three kinds of bytes', 'An AI cluster stores training data, model checkpoints and the artifacts around them such as logs and evaluation results. Data is read repeatedly, often in shuffled order. Checkpoints are written in large bursts so training can resume after a failure. Object storage holds durable copies cheaply, while fast flash tiers near the GPUs serve the active working set.'],
+      ['Time a checkpoint', 'A 70 billion parameter training job might save about 16 bytes per parameter once weights, gradients and optimizer state are counted, or roughly 1.12 TB. Writing that at a sustained 20 GB/s takes about 56 seconds, during which GPUs may be stalled or doing extra bookkeeping. Faster parallel file systems, asynchronous writes and saving only changed state all shrink that pause.'],
+      ['Keep the pipeline ahead', 'GPUs consume batches quickly, so data loading must stay ahead: prefetching, caching hot shards on local NVMe drives and direct paths such as GPUDirect Storage that move data from storage toward GPU memory with less CPU copying. The test is simple. If GPUs wait for data, storage bandwidth or latency, not arithmetic, sets the training speed.'],
+    ],
+    terms: [
+      ['Checkpoint', 'Saved model and optimizer state used to resume training after an interruption.'],
+      ['Object storage', 'Durable storage that keeps data as named objects rather than files in a hierarchy.'],
+      ['NVMe', 'A fast protocol for solid-state drives attached over PCI Express.'],
+    ],
+    sources: [
+      ['NVIDIA · GPUDirect Storage', 'https://docs.nvidia.com/gpudirect-storage/'],
+      ['Ceph documentation', 'https://docs.ceph.com/en/latest/'],
+    ],
+    quiz: [
+      ['A 30 billion parameter job saves 16 bytes per parameter. How large is the checkpoint?', '480 GB', '48 GB', '1.6 TB', 'Thirty billion times 16 bytes is 480 billion bytes.'],
+      ['How long does writing 480 GB take at a sustained 12 GB/s?', '40 seconds', '4 seconds', '400 seconds', 'Divide 480 by 12 to get 40 seconds.'],
+      ['GPUs repeatedly stall waiting for training batches. What should you investigate first?', 'Storage and data-loading throughput', 'The model’s vocabulary size', 'The color of the rack cabling', 'Starved accelerators point at the data pipeline feeding them.'],
+    ],
+  },
+  {
+    id: 'cluster-networking-fabrics', track: 'infra', rank: 2,
+    title: 'Fabrics that survive congestion',
+    summary: 'See how collective traffic creates hotspots and how routing and congestion control respond.',
+    sections: [
+      ['Collectives move in lockstep', 'Training collectives make many GPUs send at the same moment, so a fabric sees synchronized bursts rather than smooth traffic. Switches forward packets along equal-cost paths chosen by hashing flow identifiers. If several large flows hash onto one link while neighbors sit idle, that link queues and the whole synchronized step waits for its slowest transfer.'],
+      ['Price a queue', 'Suppose 25 MB of excess traffic piles onto a 200 Gb/s link. Draining it takes 25 × 8 / 200,000 seconds, about 1 millisecond, even before new arrivals. That is an eternity next to microsecond-scale link latency, and it lands directly on step time. Larger buffers absorb bursts but can add delay; smaller buffers drop or mark packets sooner.'],
+      ['React before queues grow', 'RDMA fabrics use congestion signals so senders slow down before buffers fill, and newer Ethernet efforts such as Ultra Ethernet and vendor fabrics such as Spectrum-X add adaptive routing and finer load balancing for AI traffic. The goal is not raw link speed alone. It is keeping every path usefully busy so collective operations finish together.'],
+    ],
+    terms: [
+      ['ECMP', 'Equal-cost multipath routing that spreads flows across several links by hashing.'],
+      ['Incast', 'Many senders transmitting to one receiver at once, overwhelming its link.'],
+      ['Congestion control', 'Mechanisms that slow or reroute senders when queues begin to build.'],
+    ],
+    sources: [
+      ['Ultra Ethernet Consortium', 'https://ultraethernet.org/'],
+      ['NVIDIA · Spectrum-X', 'https://www.nvidia.com/en-us/networking/spectrumx/'],
+    ],
+    quiz: [
+      ['How long does a 200 Gb/s link need to drain 25 MB of queued data, ignoring new arrivals?', 'About 1 ms', 'About 0.125 ms', 'About 8 ms', 'Twenty-five megabytes is 200 megabits, which takes 1 millisecond at 200 Gb/s.'],
+      ['Why can ECMP leave one link overloaded while others idle?', 'Several large flows can hash onto the same path.', 'Switches refuse to forward collective traffic.', 'Hashing changes the size of each packet.', 'Flow hashing is blind to flow size, so big flows can collide on one link.'],
+      ['What does congestion control try to do in an RDMA fabric?', 'Slow senders before queues grow large', 'Increase every packet’s size', 'Remove the need for switches', 'Early signals keep buffers from filling and adding delay to synchronized traffic.'],
+    ],
+  },
+  {
+    id: 'orchestration-scheduling', track: 'infra', rank: 3,
+    title: 'Scheduling scarce GPUs',
+    summary: 'Place gang-scheduled training jobs on a shared cluster without stranding capacity.',
+    sections: [
+      ['Jobs that start together or not at all', 'A distributed training job needs all its workers running at once; starting half of them wastes GPUs while they wait for peers. Schedulers such as Slurm, Kubernetes with queueing layers like Kueue, therefore support gang scheduling: reserve the full set of GPUs, ideally close together in the network, then launch. Fair-share policies divide capacity between teams over time.'],
+      ['Watch fragmentation', 'Imagine a 64 GPU cluster where free GPUs are scattered as eight groups of 8 across different racks. A job needing 32 tightly connected GPUs cannot start even though 64 GPUs are idle. Fragmentation, not total capacity, is the constraint. Backfilling small jobs into gaps, reserving blocks for large jobs and preempting low-priority work all trade utilization against waiting time.'],
+      ['Measure the right utilization', 'A cluster can report 95% of GPUs allocated while useful work is far lower, if jobs stall on data, communication or stragglers. Operators track allocated time, achieved model FLOPs utilization and queue wait together. Good scheduling is an economic decision: every idle GPU-hour is capital earning nothing, and every preempted job pays restart cost.'],
+    ],
+    terms: [
+      ['Gang scheduling', 'Starting all workers of a parallel job together or not at all.'],
+      ['Fragmentation', 'Free capacity scattered in pieces too small or too dispersed for waiting jobs.'],
+      ['Preemption', 'Stopping or pausing a lower-priority job to free resources for another.'],
+    ],
+    sources: [
+      ['Kubernetes · Kube-scheduler', 'https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/'],
+      ['Slurm overview', 'https://slurm.schedmd.com/overview.html'],
+      ['Kueue documentation', 'https://kueue.sigs.k8s.io/'],
+    ],
+    quiz: [
+      ['Why does a distributed training job need gang scheduling?', 'Its workers must run together to make progress.', 'GPUs can only run one job per day.', 'It removes the need for checkpoints.', 'Partial allocation strands GPUs whose workers wait for missing peers.'],
+      ['A 64 GPU cluster has 64 free GPUs in scattered groups of 8. Why might a 32 GPU job still wait?', 'No single connected block of 32 is available.', 'The cluster has no free GPUs.', 'Jobs may never exceed 8 GPUs.', 'Fragmentation can block large jobs despite enough total free capacity.'],
+      ['Allocated GPU time is 95% but training throughput is poor. What else should operators check?', 'Achieved compute utilization and stall causes', 'Only the number of racks', 'The age of the building', 'Allocation says GPUs are assigned, not that they are doing useful arithmetic.'],
+    ],
+  },
+  {
+    id: 'reliability-checkpointing', track: 'infra', rank: 4,
+    title: 'Planning for the next failure',
+    summary: 'Estimate how often a large training job meets a failure and set a checkpoint interval.',
+    sections: [
+      ['Failures scale with fleet size', 'One GPU might run for years between failures, but a job using thousands of them meets failures regularly. If each of 1,000 GPUs has a mean time between failures of 50,000 hours and failures are independent, the job expects a failure about every 50 hours. Add network links, hosts and storage, and large training runs treat interruption as routine rather than exceptional.'],
+      ['Balance checkpoint cost against lost work', 'Checkpointing more often wastes time writing state; checkpointing rarely loses more work per failure. A classic approximation sets the interval near the square root of twice the checkpoint cost times the mean time between failures. With a 60 second checkpoint and a 50 hour failure interval, that is about 77 minutes. On failure, the job restarts from the last checkpoint and replays the lost interval.'],
+      ['Recover faster than you fail', 'Systems reduce the pain with asynchronous checkpointing that overlaps writes with training, spare nodes that replace failed workers, health checks that eject sick GPUs before they corrupt a run, and elastic training that continues with fewer workers. The metric that matters is goodput: useful training progress per hour after failures, restarts and stalls are counted.'],
+    ],
+    terms: [
+      ['MTBF', 'Mean time between failures for a component or system.'],
+      ['Goodput', 'Useful work completed per unit time after failures and overheads.'],
+      ['Elastic training', 'Training that can continue when the number of workers changes.'],
+    ],
+    sources: [
+      ['PyTorch · Saving and loading checkpoints', 'https://docs.pytorch.org/tutorials/recipes/saving_and_loading_a_general_checkpoint.html'],
+      ['Kubernetes · Pod lifecycle', 'https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/'],
+    ],
+    quiz: [
+      ['Two thousand GPUs each have an MTBF of 40,000 hours. About how often should a job using all of them expect a GPU failure?', 'Every 20 hours', 'Every 40,000 hours', 'Every 2,000 hours', 'Divide 40,000 hours by 2,000 devices to get a failure roughly every 20 hours.'],
+      ['A checkpoint takes 120 seconds and runs every 20 minutes. What share of time goes to checkpointing?', '10%', '1%', '20%', 'One hundred twenty seconds out of 1,200 is one tenth.'],
+      ['What does goodput measure that raw GPU allocation does not?', 'Useful progress after failures, restarts and stalls', 'The purchase price of the cluster', 'The number of cables per rack', 'Goodput counts only work that survives interruptions and moves training forward.'],
+    ],
+  },
+  {
+    id: 'neocloud-economics', track: 'infra', rank: 5,
+    title: 'Can a GPU cloud pay for itself?',
+    summary: 'Turn server cost, utilization and financing into the hourly price a neocloud must charge.',
+    sections: [
+      ['Renting the scarcest input', 'Neoclouds such as CoreWeave and Lambda specialize in renting GPU capacity, often faster to provision than general clouds and built around large AI clusters. Their economics start with very expensive servers, power-dense facilities and customers who want thousands of GPUs for months. Revenue is rented GPU-hours; costs are hardware, electricity, facilities, networking, staff and interest.'],
+      ['Price the capital', 'Take a 300,000 dollar eight-GPU server depreciated over five years. At 70% utilization it sells about 30,660 server-hours, so hardware alone costs roughly 9.78 dollars per server-hour, about 1.22 dollars per GPU-hour, before power, facilities, financing and profit. Drop utilization to 35% and that hardware cost per sold hour doubles. Utilization and contract length therefore decide whether the fleet earns its keep.'],
+      ['Read the risks', 'The model is exposed on both sides: GPU generations can make older fleets less rentable, customers concentrate in a few large buyers, power and chips must be secured years ahead, and debt taken on against hardware must be serviced whether or not demand holds. Long take-or-pay contracts and prepayments shift risk to customers. The question is always contracted revenue against fixed obligations over the hardware’s useful life.'],
+    ],
+    terms: [
+      ['Neocloud', 'A cloud provider specialized in GPU capacity for AI workloads.'],
+      ['Take-or-pay', 'A contract where the customer pays for reserved capacity whether it is used or not.'],
+      ['Depreciation', 'Spreading a hardware purchase cost over its useful life.'],
+    ],
+    sources: [
+      ['CoreWeave', 'https://www.coreweave.com/'],
+      ['Lambda', 'https://lambda.ai/'],
+    ],
+    quiz: [
+      ['A 240,000 dollar server is depreciated over four years at 50% utilization. About what is hardware cost per sold server-hour?', 'About 13.70 dollars', 'About 6.85 dollars', 'About 27.40 dollars', 'Four years at half utilization is about 17,520 sold hours. Dividing 240,000 by that gives roughly 13.70 dollars.'],
+      ['What happens to hardware cost per sold hour when utilization halves?', 'It doubles.', 'It stays the same.', 'It halves.', 'The same fixed cost is spread over half as many sold hours.'],
+      ['Why do neoclouds prize long take-or-pay contracts?', 'They match fixed hardware and debt costs with committed revenue.', 'They eliminate electricity costs.', 'They make older GPUs faster.', 'Committed payments protect the provider if demand or prices fall.'],
+    ],
+  },
 ]

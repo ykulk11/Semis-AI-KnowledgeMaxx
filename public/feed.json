@@ -1,6 +1,41 @@
 {
-  "updated": "2026-12-13T02:12:16.730Z",
+  "updated": "2026-12-14T03:59:45.630Z",
   "articles": [
+    {
+      "title": "Integration Of MicroLED Chiplets Using Fluidic Self-Assembly",
+      "source": "SemiEngineering",
+      "track": "packaging",
+      "url": "https://semiengineering.com/integration-of-microled-chiplets-using-fluidic-self-assembly/",
+      "date": "2026-12-14T00:19:15.000Z"
+    },
+    {
+      "title": "Sandboxed AI Agents Discover GPU Side Channels For Communication",
+      "source": "SemiEngineering",
+      "track": "compute",
+      "url": "https://semiengineering.com/sandboxed-ai-agents-discover-gpu-side-channels-for-communication/",
+      "date": "2026-12-14T00:10:34.000Z"
+    },
+    {
+      "title": "Accelerating Processing-Using-DRAM Through Dynamic Number Representation Selection (ETH Zurich, NYU)",
+      "source": "SemiEngineering",
+      "track": "packaging",
+      "url": "https://semiengineering.com/accelerating-processing-using-dram-through-dynamic-number-representation-selection-eth-zurich-nyu/",
+      "date": "2026-12-14T00:02:00.000Z"
+    },
+    {
+      "title": "Accelerating Parallel RTL Simulation With Wafer-Scale Spatial Architectures (U. of Toronto, Cerebras Systems)",
+      "source": "SemiEngineering",
+      "track": "silicon",
+      "url": "https://semiengineering.com/accelerating-parallel-rtl-simulation-with-wafer-scale-spatial-architectures-u-of-toronto-cerebras-systems/",
+      "date": "2026-12-13T23:54:54.000Z"
+    },
+    {
+      "title": "The Integration Of HBF Into GPU Memory Systems For MoE inference (Oxford)",
+      "source": "SemiEngineering",
+      "track": "compute",
+      "url": "https://semiengineering.com/the-integration-of-hbf-into-gpu-memory-systems-for-moe-inference-oxford/",
+      "date": "2026-12-13T23:45:18.000Z"
+    },
     {
       "title": "Introducing GPT‑6.3 Astra",
       "source": "OpenAI",
@@ -11,7 +46,7 @@
     {
       "title": "Easing power grid congestion",
       "source": "DeepMind",
-      "track": "infra",
+      "track": "power",
       "url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
       "date": "2026-12-11T14:59:34.000Z"
     },
@@ -25,7 +60,7 @@
     {
       "title": "From Polygons Back To Geometry: Completing The Silicon Photonics Verification Flow",
       "source": "SemiEngineering",
-      "track": "infra",
+      "track": "optics",
       "url": "https://semiengineering.com/from-polygons-back-to-geometry-completing-the-silicon-photonics-verification-flow/",
       "date": "2026-12-11T08:01:00.000Z"
     },
@@ -109,14 +144,14 @@
     {
       "title": "The Future Of Memory: Where HBM Goes Next",
       "source": "SemiEngineering",
-      "track": "compute",
+      "track": "packaging",
       "url": "https://semiengineering.com/the-future-of-memory-where-hbm-goes-next/",
       "date": "2026-12-10T08:08:02.000Z"
     },
     {
       "title": "Closing The Silicon Photonics Verification Gap",
       "source": "SemiEngineering",
-      "track": "infra",
+      "track": "optics",
       "url": "https://semiengineering.com/closing-the-silicon-photonics-verification-gap/",
       "date": "2026-12-10T08:06:36.000Z"
     },
@@ -126,41 +161,6 @@
       "track": "silicon",
       "url": "https://semiengineering.com/a-little-ai-goes-a-long-way/",
       "date": "2026-12-10T08:04:39.000Z"
-    },
-    {
-      "title": "Scaling Data Centers Exposes An Interconnect Gap",
-      "source": "SemiEngineering",
-      "track": "infra",
-      "url": "https://semiengineering.com/scaling-data-centers-exposes-an-interconnect-gap/",
-      "date": "2026-12-10T08:02:49.000Z"
-    },
-    {
-      "title": "Introduction To FP8 Formats: Part 2",
-      "source": "SemiEngineering",
-      "track": "silicon",
-      "url": "https://semiengineering.com/introduction-to-fp8-formats-part-2/",
-      "date": "2026-12-10T08:02:49.000Z"
-    },
-    {
-      "title": "Moving Compute To The Data",
-      "source": "SemiEngineering",
-      "track": "silicon",
-      "url": "https://semiengineering.com/moving-compute-to-the-data/",
-      "date": "2026-12-10T08:01:36.000Z"
-    },
-    {
-      "title": "Demystifying Downstream Port Containment (DPC) In PCIe",
-      "source": "SemiEngineering",
-      "track": "silicon",
-      "url": "https://semiengineering.com/demystifying-downstream-port-containment-dpc-in-pcie/",
-      "date": "2026-12-10T08:01:28.000Z"
-    },
-    {
-      "title": "Designing For Less Memory",
-      "source": "SemiEngineering",
-      "track": "silicon",
-      "url": "https://semiengineering.com/designing-for-less-memory/",
-      "date": "2026-12-10T08:01:25.000Z"
     },
     {
       "title": "Reconstructing molecular structures with AI",
@@ -326,7 +326,7 @@
     {
       "title": "Ash: a leading Physical AI model built for the edge",
       "source": "Hugging Face",
-      "track": "models",
+      "track": "robotics",
       "url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model",
       "date": "2026-12-04T15:30:06.000Z"
     },
@@ -431,7 +431,7 @@
     {
       "title": "NVIDIA and AWS Bring Vera Rubin to General Availability on Amazon EC2, Advancing Agentic and Physical AI",
       "source": "NVIDIA",
-      "track": "systems",
+      "track": "robotics",
       "url": "https://blogs.nvidia.com/blog/aws-vera-rubin-general-availability-amazon-ec2-agentic-physical-ai/",
       "date": "2026-12-01T18:00:22.000Z"
     },
@@ -466,7 +466,7 @@
     {
       "title": "NVIDIA Advances Wireless Networks as Platforms for Physical AI",
       "source": "NVIDIA",
-      "track": "compute",
+      "track": "robotics",
       "url": "https://blogs.nvidia.com/blog/wireless-networks-physical-ai/",
       "date": "2026-12-01T10:00:52.000Z"
     },
@@ -494,7 +494,7 @@
     {
       "title": "Scaling physical AI: Five takeaways from Moor Insights & Strategy",
       "source": "Arm",
-      "track": "compute",
+      "track": "robotics",
       "url": "https://newsroom.arm.com/blog/scaling-physical-ai-moor-insights-strategy",
       "date": "2026-11-24T16:00:00.000Z"
     },
@@ -690,7 +690,7 @@
     {
       "title": "EU Tech Push Boosts Ultrafast Laser Startups",
       "source": "IEEE Spectrum",
-      "track": "silicon",
+      "track": "optics",
       "url": "https://spectrum.ieee.org/ultrafast-lasers-europe",
       "date": "2026-09-23T13:00:04.000Z"
     },

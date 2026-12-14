@@ -1,5 +1,15 @@
+/* Neon Deck: a rooftop club / radio tower over Neon City.
+   The panel is a roof deck, not a box of panels: the station district's
+   living skyline (scene engine) fills the hero, equalizer buildings
+   along the parapet dance to the analyser, controls sit on the roof
+   slab below, stations and tracks are rooftop billboards.
+   Station theming comes from data-district + districtVars() inline
+   vars (--d-neon/--d-light/--d-deep/--d-haze/--d-window); --level is
+   the analyser peak the meter writes on the root. All animation is
+   gated on html.motion (sq-still + OS reduced-motion, effects.tsx). */
 .neon-deck {
- --dial:#ffafd7;
+ --dial:var(--d-light,#ffafd7);
+ --neon:var(--d-neon,#ff80da);
  --tape:#f4ecff;
  --dial-muted:#c2b4d8;
  --dial-line:#54446e;
@@ -14,71 +24,213 @@
  min-width:40px;
  min-height:40px;
  border-radius:7px;
- transition:color .14s, background .14s, transform .14s ease-out;
+ transition:color .14s, background .14s, transform .14s ease-out, box-shadow .14s;
 }
 .neon-deck button:hover:not(:disabled) {color:#fff;background-color:#ffffff12}
 .neon-deck button:active:not(:disabled) {transform:scale(.96)}
-.neon-deck button:focus-visible,.neon-deck input:focus-visible {outline-offset:1px}
+.neon-deck button:focus-visible,.neon-deck input:focus-visible {
+ outline:2px solid var(--dial);outline-offset:2px;
+}
+
+/* Header toggle: a little rooftop sign with a tower beacon. */
 .neon-deck .deck-toggle {
- width:122px;
+ position:relative;
+ width:128px;
  min-height:38px;
- background:linear-gradient(115deg,#342038,#221e42);
+ background:linear-gradient(115deg,color-mix(in srgb,var(--neon) 24%,#221e42),#1b1738);
  color:#ffdcf1;
- border:1px solid #866196;
+ border:1px solid color-mix(in srgb,var(--neon) 62%,#866196);
+ border-radius:3px 12px 3px 3px;
  font:650 15px Space,Inter,sans-serif;
  letter-spacing:-.025em;
 }
 .deck-toggle svg,.deck-head svg {color:var(--dial)}
 .neon-deck .deck-toggle:is(:hover,[aria-expanded=true]),.neon-deck[data-playing=true] .deck-toggle {
- background:linear-gradient(105deg,#58294f,#322458);
- border-color:#ef94d5;
+ background:linear-gradient(105deg,color-mix(in srgb,var(--neon) 42%,#2a1c44),#2c2150);
+ border-color:var(--dial);
  color:white;
+ box-shadow:0 0 calc(4px + var(--level,0)*20px) color-mix(in srgb,var(--neon) 55%,transparent);
 }
+.deck-toggle-beacon {
+ width:7px;height:7px;border-radius:50%;flex:none;
+ background:var(--dial);
+ box-shadow:0 0 calc(3px + var(--level,0)*14px) var(--neon);
+ opacity:.55;
+}
+.neon-deck[data-playing=true] .deck-toggle-beacon {opacity:1}
 @media(max-width:1049px) {
- .neon-deck .deck-toggle {width:40px;min-height:40px}
+ .neon-deck .deck-toggle {width:48px;min-height:40px;gap:5px}
  .deck-toggle span {display:none}
 }
 .motion .neon-deck[data-playing=true] .deck-toggle svg {animation:deck-spin 3.5s linear infinite}
+.motion .neon-deck[data-playing=true] .deck-toggle-beacon {animation:deck-blink 1.8s ease-in-out infinite}
 @keyframes deck-spin {to{transform:rotate(360deg)}}
+@keyframes deck-blink {50%{opacity:.25}}
 
+/* The roof deck slab. Facade windows fade in below the hero so the
+   scrolled controls read as the building face under the rooftop. */
 .deck-panel {
  position:fixed;
  z-index:35;
  top:calc(var(--nav-h,68px) + 9px);
  right:max(3%, (100vw - 1620px) / 2);
- width:min(364px,100vw - 20px);
+ width:min(412px,100vw - 20px);
  max-height:calc(100dvh - var(--nav-h,68px) - 28px);
- padding:8px 18px 16px;
+ padding:0 0 14px;
  overflow-y:auto;
+ overflow-x:hidden;
  overscroll-behavior:contain;
- border-radius:13px;
- background:linear-gradient(122deg,#302040,#161227 45%,#1a1431);
- box-shadow:inset 0 0 0 1px #8c6daa, 0 18px 46px #0009;
+ border-radius:4px 20px 6px 6px;
+ background:
+  radial-gradient(circle,color-mix(in srgb,var(--d-window,#ffd7ef) 13%,transparent) 1.4px,transparent 2px) 8px 268px/17px 21px repeat,
+  linear-gradient(175deg,color-mix(in srgb,var(--d-haze,#57204a) 52%,#161227),#120e26 46%,#0e0a20);
+ box-shadow:inset 0 2px 0 color-mix(in srgb,var(--neon) 70%,transparent),
+  inset 0 0 0 1px color-mix(in srgb,var(--neon) 38%,#3a2c55),
+  0 22px 52px #000a;
  scrollbar-width:thin;
- scrollbar-color:#8b66ab #160e27;
+ scrollbar-color:color-mix(in srgb,var(--neon) 55%,#4a3870) #160e27;
 }
-.motion .deck-panel {animation:deck-slide .2s cubic-bezier(.12,.74,.24,1)}
+.motion .deck-panel {animation:deck-slide .22s cubic-bezier(.12,.74,.24,1)}
 @keyframes deck-slide {
- from{transform:translateY(-8px);opacity:.35}
+ from{transform:translateY(-10px);opacity:.35}
  to{transform:none;opacity:1}
 }
-.deck-head,.deck-display,.deck-seek,.deck-transport,.deck-mix,.deck-add {display:flex;align-items:center;gap:10px}
-.deck-head {margin:0 -7px 5px 1px}
-.deck-head h2 {font-size:19px;letter-spacing:-.03em;gap:8px}
-.deck-head>span {font:12px Plex,monospace;color:var(--dial-muted);margin-left:auto}
-.deck-head button svg {color:var(--tape)}
-.deck-display {
- min-height:84px;
- background:linear-gradient(110deg,#110b21,#211031);
- border:1px solid #59436b;
- border-radius:7px;
- padding:13px;
- gap:14px;
+
+/* ---------- rooftop hero ---------- */
+.deck-hero {
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ min-height:254px;
+ padding:10px 16px 34px;
+ border-radius:4px 20px 0 0;
 }
-.deck-track {flex:1;min-width:0}
+.deck-scene {position:absolute;inset:0;z-index:0}
+.neon-deck .deck-hero .sq-scene {--sq-street:14px}
+/* The radio tower is this roof's landmark; the district landmark
+   stays as a faint silhouette behind the turntable. */
+.neon-deck .deck-hero .sq-scene-landmark {height:62%;right:0;opacity:.4}
+.neon-deck .deck-hero .sq-landmark-name,
+.neon-deck .deck-hero .sq-construction-sign {display:none}
+.neon-deck .deck-hero .sq-moon {width:30px;height:30px;top:7%}
+.deck-hero::after {
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,transparent 52%,#120e26d9 88%,#120e26);
+}
+/* Equalizer skyline along the parapet: one lit building per band. */
+.deck-eq {
+ position:absolute;z-index:1;left:0;right:0;bottom:0;height:66px;
+ display:flex;align-items:flex-end;gap:3px;padding-inline:5px;
+ pointer-events:none;
+}
+.deck-eq i {
+ flex:1;min-width:0;height:100%;
+ --eq-window:var(--d-window,#ffd7ef);
+ background-color:color-mix(in srgb,var(--d-deep,#2b1226) 82%,#000);
+ background-image:repeating-conic-gradient(color-mix(in srgb,var(--eq-window) 62%,transparent) 0 25%,transparent 0 50%);
+ background-size:9px 11px;
+ border-top:2px solid var(--neon);
+ box-shadow:0 -4px 14px color-mix(in srgb,var(--neon) 30%,transparent);
+ transform-origin:bottom;
+ transform:scaleY(.5);
+ transition:transform .09s linear;
+}
+.deck-eq i:nth-child(3n) {transform:scaleY(.72)}
+.deck-eq i:nth-child(4n) {transform:scaleY(.36)}
+.deck-eq i:nth-child(5n) {transform:scaleY(.88)}
+.deck-eq i:nth-child(-n+3) {--eq-window:#ffbd84}
+.deck-eq i:nth-child(n+7) {--eq-window:#e196ed}
+.deck-eq i:nth-child(n+10) {--eq-window:#af9aff}
+.neon-deck[data-playing=false] .deck-eq i {opacity:.72}
+
+/* Radio tower behind the billboard, beacon fed by --level. */
+.deck-tower {
+ position:absolute;z-index:1;top:40px;right:140px;width:16px;height:132px;
+ pointer-events:none;opacity:.85;
+}
+.deck-tower-mast {
+ position:absolute;left:50%;top:8px;bottom:0;width:12px;transform:translateX(-50%);
+ background:
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--neon) 55%,#000) 0 2px,transparent 2px 13px),
+  linear-gradient(90deg,color-mix(in srgb,var(--neon) 65%,#000) 0 2px,transparent 2px calc(100% - 2px),color-mix(in srgb,var(--neon) 65%,#000) calc(100% - 2px));
+}
+.deck-tower-beacon {
+ position:absolute;left:50%;top:0;width:9px;height:9px;border-radius:50%;
+ transform:translateX(-50%);
+ background:#fff;
+ box-shadow:0 0 calc(6px + var(--level,0)*26px) var(--neon),0 0 4px var(--dial);
+}
+.deck-tower-ring {
+ position:absolute;left:50%;top:4px;width:14px;height:14px;border-radius:50%;
+ border:2px solid color-mix(in srgb,var(--neon) 70%,transparent);
+ transform:translate(-50%,-50%);
+ opacity:.3;
+}
+.motion .neon-deck[data-playing=true] .deck-tower-ring {animation:deck-ring 2.6s ease-out infinite}
+.motion .neon-deck[data-playing=true] .deck-tower-ring-b {animation-delay:1.3s}
+@keyframes deck-ring {
+ from{transform:translate(-50%,-50%) scale(.4);opacity:.75}
+ to{transform:translate(-50%,-50%) scale(4.6);opacity:0}
+}
+
+.deck-head,.deck-display,.deck-seek,.deck-transport,.deck-mix,.deck-add {display:flex;align-items:center;gap:10px}
+.deck-head {position:relative;z-index:3;gap:8px}
+.deck-head h2 {
+ display:flex;align-items:center;gap:8px;
+ font-size:19px;letter-spacing:-.03em;
+ padding:6px 12px 7px;
+ background:#0a0718d9;
+ border:1px solid color-mix(in srgb,var(--neon) 55%,transparent);
+ border-top:3px solid var(--neon);
+ border-radius:3px 12px 3px 3px;
+ box-shadow:0 0 18px color-mix(in srgb,var(--neon) 32%,transparent);
+}
+.deck-head h2 small {
+ display:block;font:500 9px Plex,monospace;letter-spacing:.14em;
+ text-transform:uppercase;color:var(--dial-muted);margin-top:1px;
+}
+.deck-head>span {
+ font:12px Plex,monospace;color:var(--tape);margin-left:auto;
+ padding:5px 8px;background:#0a0718b3;border-radius:3px 9px 3px 3px;
+ border:1px solid color-mix(in srgb,var(--neon) 35%,transparent);
+}
+.deck-head button {
+ background:#0a0718b3;
+ border:1px solid color-mix(in srgb,var(--neon) 35%,transparent);
+ border-radius:3px 9px 3px 3px;
+}
+.deck-head button svg {color:var(--tape)}
+
+.deck-display {position:relative;z-index:2;align-items:flex-start;gap:14px;margin-top:14px}
+/* Now-playing billboard on its posts. */
+.deck-track {
+ flex:1;min-width:0;position:relative;
+ padding:10px 13px 11px;
+ background:linear-gradient(115deg,#0d0a1ee8,color-mix(in srgb,var(--d-deep,#2b1226) 72%,#0d0a1e));
+ border:1px solid color-mix(in srgb,var(--neon) 42%,transparent);
+ border-top:3px solid var(--neon);
+ border-radius:3px 13px 3px 3px;
+ box-shadow:0 10px 26px #0009,0 0 calc(6px + var(--level,0)*22px) color-mix(in srgb,var(--neon) 38%,transparent);
+}
+.deck-track::before,.deck-track::after {
+ content:"";position:absolute;bottom:-15px;width:5px;height:15px;background:#2c2145;
+}
+.deck-track::before {left:20px}
+.deck-track::after {right:20px}
+.deck-onair {
+ display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;
+ font:500 10px Plex,monospace;letter-spacing:.11em;text-transform:uppercase;
+ color:var(--dial);margin-bottom:5px;
+}
+.deck-onair i {
+ width:7px;height:7px;border-radius:50%;flex:none;background:var(--neon);
+ box-shadow:0 0 9px var(--neon);opacity:.45;
+}
+.neon-deck[data-playing=true] .deck-onair i {opacity:1}
+.motion .neon-deck[data-playing=true] .deck-onair i {animation:deck-blink 1.6s ease-in-out infinite}
 .deck-track h3 {
- font:650 18px/1.22 Space,Inter,sans-serif;
- color:#ffe5f5;
+ font:650 19px/1.2 Space,Inter,sans-serif;
+ color:#fff5fb;
  overflow-wrap:anywhere;
  display:-webkit-box;
  -webkit-box-orient:vertical;
@@ -87,36 +239,109 @@
 }
 .deck-track p {
  font:500 13px/1.4 Inter,sans-serif;
- color:#d1b7f4;
+ color:color-mix(in srgb,var(--dial) 78%,#fff);
  overflow:hidden;
  white-space:nowrap;
  text-overflow:ellipsis;
- margin-top:4px;
+ margin-top:3px;
 }
 .deck-spectrum {
  display:grid;
  grid-template-columns:repeat(12,1fr);
  gap:2px;
- flex:none;
- width:83px;
- height:50px;
+ height:30px;
+ margin-top:9px;
  align-items:end;
- background:#221131;
  mask-image:repeating-linear-gradient(0deg,#000 0 4px,transparent 4px 5px);
 }
 .deck-spectrum i {
  height:100%;
- background:var(--eq-color,#ff98c1);
+ background:var(--eq-color,var(--neon));
  transform-origin:bottom;
- transform:scaleY(.1);
+ transform:scaleY(.12);
+ transition:transform .09s linear;
 }
-.deck-spectrum i:nth-child(3n) {transform:scaleY(.3)}
+.deck-spectrum i:nth-child(3n) {transform:scaleY(.32)}
 .deck-spectrum i:nth-child(4n) {transform:scaleY(.2)}
 .deck-spectrum i:nth-child(-n+3){--eq-color:#ffbd84}
 .deck-spectrum i:nth-child(n+7){--eq-color:#e196ed}
 .deck-spectrum i:nth-child(n+10){--eq-color:#af9aff}
-.neon-deck[data-playing=false] .deck-spectrum {opacity:.5}
-.deck-seek {margin-top:4px}
+.neon-deck[data-playing=false] .deck-spectrum {opacity:.55}
+
+/* Turntable: click to play/pause, drag sideways to scrub. */
+.deck-turntable {flex:none;width:126px;position:relative;padding-top:8px}
+.neon-deck .deck-platter {
+ position:relative;width:120px;height:120px;min-width:120px;min-height:120px;
+ border-radius:50%;padding:0;cursor:grab;touch-action:pan-y;
+ background:radial-gradient(circle at 38% 32%,#3a2c58,#171126 68%);
+ border:1px solid color-mix(in srgb,var(--neon) 45%,#3a2c55);
+ box-shadow:0 14px 30px #000b,0 0 calc(5px + var(--level,0)*24px) color-mix(in srgb,var(--neon) 42%,transparent);
+}
+.neon-deck .deck-platter:active:not(:disabled) {cursor:grabbing;transform:none}
+.deck-vinyl {
+ position:absolute;inset:7px;border-radius:50%;
+ background:repeating-radial-gradient(circle,#0b0914 0 2px,#1d1730 2px 4px);
+ box-shadow:inset 0 0 0 1px #000,inset 0 0 22px #000c;
+}
+.motion .neon-deck[data-playing=true] .deck-vinyl {animation:deck-spin 2.9s linear infinite}
+.deck-vinyl-label {
+ position:absolute;left:50%;top:50%;width:40px;height:40px;border-radius:50%;
+ transform:translate(-50%,-50%);
+ background:radial-gradient(circle at 40% 35%,var(--dial),var(--neon) 72%);
+ box-shadow:0 0 12px color-mix(in srgb,var(--neon) 60%,transparent);
+}
+.deck-vinyl-label::after {
+ content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;
+ transform:translate(-50%,-50%);background:#120e26;
+}
+.deck-vinyl-dot {
+ position:absolute;left:50%;top:9px;width:6px;height:6px;margin-left:-3px;border-radius:50%;
+ background:#fff2cf;box-shadow:0 0 7px #ffd9a0;
+}
+.deck-tonearm {
+ position:absolute;z-index:2;top:2px;right:0;width:58px;height:14px;
+ transform-origin:calc(100% - 7px) 50%;
+ transform:rotate(-26deg);
+ transition:transform .65s cubic-bezier(.3,.8,.3,1);
+ pointer-events:none;
+}
+.neon-deck[data-playing=true] .deck-tonearm {transform:rotate(-7deg)}
+.deck-tonearm i {
+ position:absolute;left:4px;right:7px;top:50%;height:4px;margin-top:-2px;border-radius:2px;
+ background:linear-gradient(90deg,#e8defc,#8d7bb5);
+ box-shadow:0 2px 6px #000a;
+}
+.deck-tonearm i::before {
+ content:"";position:absolute;left:-3px;top:-2px;width:9px;height:8px;border-radius:2px;
+ background:var(--neon);box-shadow:0 0 8px color-mix(in srgb,var(--neon) 70%,transparent);
+}
+.deck-tonearm::after {
+ content:"";position:absolute;right:0;top:50%;width:14px;height:14px;border-radius:50%;
+ transform:translateY(-50%);
+ background:radial-gradient(circle at 40% 35%,#574a7d,#241a3d);
+ border:1px solid color-mix(in srgb,var(--neon) 50%,transparent);
+}
+
+/* Marquee ticker under the parapet. */
+.deck-marquee {
+ height:29px;overflow:hidden;display:flex;align-items:center;
+ background:#0a0718;
+ border-block:1px solid color-mix(in srgb,var(--neon) 45%,transparent);
+ box-shadow:inset 0 0 18px color-mix(in srgb,var(--neon) 16%,transparent);
+}
+.deck-marquee-track {display:flex;width:max-content;white-space:nowrap}
+.deck-marquee-track span {
+ flex:none;min-width:430px;padding-right:12px;
+ font:500 11px Plex,monospace;letter-spacing:.09em;text-transform:uppercase;
+ color:var(--dial);text-shadow:0 0 9px color-mix(in srgb,var(--neon) 65%,transparent);
+}
+.motion .deck-marquee-track {animation:deck-marquee 24s linear infinite}
+.motion .deck-marquee:hover .deck-marquee-track {animation-play-state:paused}
+@keyframes deck-marquee {to{transform:translateX(-50%)}}
+
+/* ---------- roof-slab controls ---------- */
+.deck-seek,.deck-transport,.deck-mix {margin-inline:18px}
+.deck-seek {margin-top:6px;min-height:40px}
 .deck-seek time {font:12px Plex,monospace;font-variant-numeric:tabular-nums;color:#ead6ff}
 .deck-panel input[type=range] {
  appearance:none;
@@ -130,92 +355,220 @@
  border-block:17px solid transparent;
  cursor:pointer;
  height:4px;
- background:linear-gradient(90deg,#ffb37c,#f388c3) no-repeat #483c61;
+ background:linear-gradient(90deg,#ffb37c,var(--neon)) no-repeat #483c61;
  background-clip:padding-box;
+ border-radius:2px;
 }
 .deck-panel input[type=range]:disabled {opacity:.65;cursor:default}
 .deck-panel input[type=range]::-webkit-slider-thumb {
  -webkit-appearance:none;
- width:10px;
- height:15px;
- border-radius:2px;
+ width:11px;
+ height:17px;
+ border-radius:3px 7px 3px 3px;
  background:#fff2fb;
- box-shadow:0 0 8px #ff85d299;
+ box-shadow:0 0 calc(5px + var(--level,0)*13px) var(--neon);
 }
 .deck-panel input[type=range]::-moz-range-thumb {
  border:0;
- width:10px;
- height:15px;
- border-radius:2px;
+ width:11px;
+ height:17px;
+ border-radius:3px 7px 3px 3px;
  background:#fff2fb;
- box-shadow:0 0 8px #ff85d299;
+ box-shadow:0 0 calc(5px + var(--level,0)*13px) var(--neon);
 }
-.deck-seek {min-height:40px}
 .deck-transport {justify-content:space-between;margin-block:0 6px;gap:4px}
-.neon-deck .deck-transport button {min-height:44px;min-width:44px}
+.neon-deck .deck-transport button {
+ min-height:44px;min-width:44px;
+ background:#ffffff07;
+ border:1px solid color-mix(in srgb,var(--neon) 26%,transparent);
+ border-radius:3px 11px 3px 3px;
+}
 .neon-deck .deck-transport button:is([aria-pressed=true],[aria-expanded=true]) {
- color:#ffa7d6;
- background:#ef80bc19;
+ color:var(--dial);
+ background:color-mix(in srgb,var(--neon) 18%,transparent);
+ border-color:color-mix(in srgb,var(--neon) 65%,transparent);
+ box-shadow:0 0 14px color-mix(in srgb,var(--neon) 35%,transparent);
 }
 .neon-deck .deck-transport .deck-play {
- background:var(--sunset,linear-gradient(112deg,#ffbb80,#ff94b8,#c08dff));
+ background:linear-gradient(135deg,var(--dial),var(--neon));
  color:#1b0b2a;
- width:51px;
- height:51px;
+ width:53px;
+ height:53px;
  border-radius:50%;
+ border-color:transparent;
+ box-shadow:0 8px 22px #0009,0 0 calc(6px + var(--level,0)*26px) color-mix(in srgb,var(--neon) 60%,transparent);
 }
 .neon-deck .deck-transport .deck-play:hover:not(:disabled) {color:#130923;filter:brightness(1.1)}
 .deck-play[aria-label=Play] svg {margin-left:3px}
-.deck-mix {margin:0 0 7px -8px;gap:6px}
-.deck-mix input[type=range] {background-image:linear-gradient(90deg,#a995fc,#ceacee)}
+.deck-mix {margin-bottom:8px;gap:6px}
+.deck-mix input[type=range] {background-image:linear-gradient(90deg,#a995fc,var(--dial))}
 .deck-mix button[role=switch] {
  flex:none;
- margin-left:10px;
+ margin-left:8px;
  font:600 13px Inter,sans-serif;
- min-width:76px;
+ min-width:78px;
  color:var(--dial-muted);
+ background:#ffffff07;
+ border:1px solid color-mix(in srgb,var(--neon) 26%,transparent);
+ border-radius:3px 11px 3px 3px;
 }
 .deck-mix button span {color:var(--dial-muted);font-weight:600}
 .deck-mix button[aria-checked=true] span {color:var(--dial)}
-.deck-mix button[aria-checked=true] span:before {content:'';display:inline-block;width:5px;height:5px;background:var(--dial);box-shadow:0 0 8px #ed70d6;margin:0 5px 2px 0}
+.deck-mix button[aria-checked=true] span:before {content:'';display:inline-block;width:5px;height:5px;background:var(--dial);box-shadow:0 0 8px var(--neon);margin:0 5px 2px 0}
+
+/* ---------- district stations ---------- */
+.deck-stations {margin:2px 18px 10px}
+.deck-stations-head {
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ font:500 11px Plex,monospace;letter-spacing:.11em;text-transform:uppercase;
+ color:var(--dial-muted);
+}
+.deck-stations-head span:first-child {display:inline-flex;align-items:center;gap:6px;color:var(--dial)}
+.deck-dial {
+ position:relative;height:30px;margin-top:2px;cursor:ew-resize;touch-action:pan-y;
+ background:
+  linear-gradient(90deg,transparent calc(5% - 1px),#ffffff38 calc(5% - 1px) calc(5% + 1px),transparent calc(5% + 1px)) 0 7px/10% 13px repeat-x,
+  linear-gradient(90deg,transparent,#ffffff26 4%,#ffffff26 96%,transparent) 0 19px/100% 2px no-repeat;
+}
+.deck-dial-needle {
+ position:absolute;top:2px;bottom:2px;width:3px;border-radius:2px;
+ background:#fff2fb;
+ box-shadow:0 0 4px 1px #ff9668,0 0 12px 3px var(--neon);
+ transition:left .28s cubic-bezier(.22,.92,.35,1.13);
+}
+.deck-station-row {
+ display:flex;gap:7px;overflow-x:auto;padding:5px 2px 9px;
+ scroll-snap-type:x proximity;
+ scrollbar-width:thin;
+ scrollbar-color:color-mix(in srgb,var(--neon) 45%,#4a3870) transparent;
+}
+.neon-deck .deck-station-row button {
+ flex:0 0 63px;min-height:49px;scroll-snap-align:start;
+ flex-direction:column;gap:1px;padding:6px 4px 7px;
+ background:linear-gradient(160deg,#0d0a1ef2,color-mix(in srgb,var(--d-deep,#2b1226) 66%,#0d0a1e));
+ border:1px solid color-mix(in srgb,var(--d-neon) 38%,transparent);
+ border-top:3px solid var(--d-neon);
+ border-radius:3px 11px 3px 3px;
+ color:#e6dcfb;
+}
+.neon-deck .deck-station-row button strong {font:650 12px Space,Inter,sans-serif;letter-spacing:-.01em}
+.neon-deck .deck-station-row button span {font:500 10px Plex,monospace;color:var(--dial-muted)}
+.neon-deck .deck-station-row button:hover:not(:disabled) {
+ border-color:var(--d-neon);color:#fff;
+ box-shadow:0 0 14px color-mix(in srgb,var(--d-neon) 40%,transparent);
+}
+.neon-deck .deck-station-row button[aria-pressed=true] {
+ background:linear-gradient(160deg,color-mix(in srgb,var(--d-neon) 30%,#0d0a1e),color-mix(in srgb,var(--d-deep,#2b1226) 80%,#000));
+ border-color:var(--d-light);
+ color:#fff;transform:translateY(-2px);
+ box-shadow:0 8px 18px #0009,0 0 18px color-mix(in srgb,var(--d-neon) 55%,transparent);
+}
+.neon-deck .deck-station-row button[aria-pressed=true] span {color:var(--d-light)}
+.deck-stations-note {font-size:11px;line-height:1.4;color:var(--dial-muted)}
+
+/* ---------- playlist billboards ---------- */
 .deck-list {
  overflow-y:auto;
- max-height:clamp(115px,24dvh,215px);
- margin:0 -3px 10px;
+ max-height:clamp(130px,27dvh,238px);
+ margin:0 18px 12px;
+ padding:2px 2px 8px;
+ display:grid;gap:9px;
  scrollbar-width:thin;
- scrollbar-color:#8b66ab #160e27;
- background:#100a1eab;
- border-radius:6px;
- padding:3px;
+ scrollbar-color:color-mix(in srgb,var(--neon) 45%,#4a3870) transparent;
 }
 .neon-deck .deck-list button {
- width:100%;justify-content:flex-start;
- padding:7px 8px;
- gap:9px;
- font-size:13px;
- line-height:1.35;
- overflow-wrap:anywhere;
- min-height:39px;
+ position:relative;width:100%;justify-content:flex-start;text-align:left;
+ padding:9px 12px 10px;gap:11px;
+ font-size:13px;line-height:1.35;
+ min-height:46px;
+ background:linear-gradient(100deg,color-mix(in srgb,var(--d-neon) 13%,#0d0a1e),#0d0a1ee6 62%);
+ border:1px solid color-mix(in srgb,var(--d-neon) 34%,transparent);
+ border-top:3px solid var(--d-neon);
+ border-radius:3px 12px 3px 3px;
+ color:#efe8fd;
 }
-.deck-list button span {width:24px;flex:none;color:var(--dial-muted);font:12px Plex}
-.deck-list button[aria-current=true] {background:#63376678;color:#ffcde8}
-.deck-list button[aria-current=true] span {color:var(--dial)}
-.deck-files {border-top:1px solid var(--dial-line);padding-top:5px}
+.neon-deck .deck-list button:nth-child(even) {width:calc(100% - 12px);margin-left:12px}
+.neon-deck .deck-list button::before,.neon-deck .deck-list button::after {
+ content:"";position:absolute;bottom:-8px;width:5px;height:8px;background:#2c2145;
+}
+.neon-deck .deck-list button::before {left:24px}
+.neon-deck .deck-list button::after {right:24px}
+.neon-deck .deck-list button:hover:not(:disabled) {
+ border-color:var(--d-neon);color:#fff;
+ box-shadow:0 0 16px color-mix(in srgb,var(--d-neon) 38%,transparent);
+}
+.deck-bill-no {
+ width:27px;flex:none;display:inline-flex;justify-content:center;
+ color:var(--d-light);font:500 12px Plex,monospace;
+}
+.motion .neon-deck[data-playing=true] .deck-bill-no svg {animation:deck-spin 3.5s linear infinite}
+.deck-bill-text {flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.deck-bill-text strong {
+ font-weight:600;overflow-wrap:anywhere;
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+}
+.deck-bill-text small {font-size:11px;color:var(--dial-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck-bill-air {
+ flex:none;font:500 9px Plex,monospace;letter-spacing:.12em;text-transform:uppercase;
+ color:var(--d-light);border:1px solid color-mix(in srgb,var(--d-neon) 65%,transparent);
+ padding:3px 6px;border-radius:2px 7px 2px 2px;
+ box-shadow:0 0 10px color-mix(in srgb,var(--d-neon) 40%,transparent);
+}
+.neon-deck .deck-list button[aria-current=true] {
+ background:linear-gradient(100deg,color-mix(in srgb,var(--d-neon) 30%,#0d0a1e),#17102be8 65%);
+ border-color:var(--d-light);color:#fff;
+ box-shadow:0 8px 20px #0009,0 0 20px color-mix(in srgb,var(--d-neon) 48%,transparent);
+}
+
+/* ---------- crate / import dock, under string lights ---------- */
+.deck-files {
+ position:relative;margin-inline:18px;padding-top:15px;
+ background:radial-gradient(circle,#ffd9a0 1.7px,transparent 2.4px) 4px 0/19px 9px repeat-x;
+}
+.deck-files::before {
+ content:"";position:absolute;top:3px;left:0;right:0;height:1px;
+ background:linear-gradient(90deg,transparent,#6b548f 12%,#6b548f 88%,transparent);
+}
 .deck-add {justify-content:space-between;gap:4px}
 .deck-panel .deck-add button,.deck-clear button {color:#dbc7fa;font-size:13px;font-weight:600}
-.deck-panel .deck-add button:first-child {color:var(--dial)}
+.deck-panel .deck-add button:first-child {
+ color:var(--dial);
+ background:#ffffff07;
+ border:1px solid color-mix(in srgb,var(--neon) 40%,transparent);
+ border-radius:3px 11px 3px 3px;
+ padding-inline:12px;
+}
 .deck-add button:last-child:not(:first-child) {margin-right:-8px}
 .deck-panel .deck-files p,.deck-panel .deck-error {font-size:12px;line-height:1.45;color:var(--dial-muted);overflow-wrap:anywhere}
-.deck-panel .deck-error {color:#ffc9a3;margin-bottom:9px}
+.deck-panel .deck-error {color:#ffc9a3;margin:0 18px 9px}
 .deck-clear button {padding:0 10px;margin-top:6px}
 .deck-clear button:last-child {color:#ffa990}
+
 @media(max-width:759px){
  .deck-panel {right:10px;top:calc(var(--nav-h,59px) + 5px);max-height:calc(100dvh - var(--nav-h,59px) - 84px - env(safe-area-inset-bottom))}
- .deck-panel .deck-list button {min-height:44px}
+ .neon-deck .deck-list button {min-height:48px}
+ .deck-hero {min-height:240px}
+ .deck-turntable {width:110px}
+ .neon-deck .deck-platter {width:104px;height:104px;min-width:104px;min-height:104px}
+ .deck-tower {right:122px}
 }
 @media(max-width:369px){
- .deck-panel {padding-inline:13px}
- .deck-spectrum {width:69px}
+ .deck-hero {padding-inline:12px;min-height:228px}
+ .deck-seek,.deck-transport,.deck-mix,.deck-stations,.deck-files {margin-inline:12px}
+ .deck-list {margin-inline:12px}
+ .deck-panel .deck-error {margin-inline:12px}
+ .deck-tower {display:none}
+ .deck-turntable {width:96px}
+ .neon-deck .deck-platter {width:92px;height:92px;min-width:92px;min-height:92px}
  .deck-track h3 {font-size:16px}
+ .deck-spectrum {height:24px}
  .deck-panel .deck-add button {font-size:12px}
+ .deck-head h2 {font-size:17px}
+}
+/* Belt and braces: html.motion already goes away under reduced
+   motion, but never animate the deck if the OS asks for stillness. */
+@media(prefers-reduced-motion:reduce){
+ .neon-deck *,.neon-deck *::before,.neon-deck *::after {
+  animation:none!important;transition:none!important;
+ }
 }
